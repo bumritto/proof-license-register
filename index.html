@@ -511,6 +511,12 @@
   .sdot.not_needed { background: var(--quiet); }
   .sdot.unknown { background: transparent; box-shadow: inset 0 0 0 1.5px var(--quiet); }
   .feedback-hint { margin: 2px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .copy-hint { margin: 2px 0 8px; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .copy-out {
+    margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+    user-select: text; -webkit-user-select: text; max-height: 230px; overflow-y: auto; word-break: normal;
+  }
 
   /* ---------- Toast ---------- */
   .toast {
@@ -881,7 +887,7 @@ const I18N = {
     'cov.tip': 'Tip: in the print dialog choose “Save as PDF” and keep background graphics on. If your app blocks printing, use “Copy text summary” instead.',
     'cov.swipe': 'Swipe sideways to see the full page. Printing fits the sheet to letter paper.',
     'cov.copied': 'Text summary copied to the clipboard.',
-    'cov.copyFail': 'Could not copy automatically. The text is selected below — copy it manually.',
+    'cov.copyFail': 'Could not copy automatically. Press and hold the text below to copy it.',
     'cov.sheetTitle': 'Proof of Coverage',
     'cov.sheetSub': 'Summary of music performance licenses on record',
     'cov.prepared': 'Prepared {when}',
@@ -941,11 +947,12 @@ const I18N = {
     'fb.send': 'Send feedback',
     'fb.empty': 'Write a short message first.',
     'fb.copied': 'Copied — paste it into an email or message to send it.',
-    'fb.copyFail': 'Could not copy automatically — the text is selected. Press Ctrl/Cmd+C to copy.',
+    'fb.copyFail': 'Could not copy automatically — press and hold the text below, then Copy.',
     'fb.sent': 'Thanks — feedback sent.',
     'fb.sendFail': 'Could not send — the feedback was copied to your clipboard instead.',
     'fb.hint': 'No account or email needed. Feedback is copied to your clipboard so you can send it however you like.',
-    'fb.hintSend': 'Your message is sent with no personal details attached.'
+    'fb.hintSend': 'Your message is sent with no personal details attached.',
+    'fb.copyHint': 'Plain text — press and hold to copy it.',
   },
   ko: {
     'meta.title': 'PROof — 공연음악 라이선스 원장',
@@ -1142,7 +1149,7 @@ const I18N = {
     'cov.tip': '팁: 인쇄 창에서 “PDF로 저장”을 고르고 배경 그래픽을 켜 두세요. 앱에서 인쇄가 막혀 있다면 “텍스트 요약 복사”를 이용하세요.',
     'cov.swipe': '옆으로 밀면 전체 페이지를 볼 수 있습니다. 인쇄하면 레터 용지에 맞게 출력됩니다.',
     'cov.copied': '텍스트 요약을 복사했습니다.',
-    'cov.copyFail': '자동 복사가 안 됐습니다. 아래 텍스트를 직접 복사하세요.',
+    'cov.copyFail': '자동 복사가 안 됐습니다. 아래 텍스트를 길게 눌러 복사하세요.',
     'cov.sheetTitle': '커버리지 증명 요약',
     'cov.sheetSub': '보유 음악 공연 라이선스 기록 요약',
     'cov.prepared': '작성 {when}',
@@ -1202,11 +1209,12 @@ const I18N = {
     'fb.send': '피드백 보내기',
     'fb.empty': '먼저 내용을 입력하세요.',
     'fb.copied': '복사했습니다. 이메일이나 메시지에 붙여넣어 보내주세요.',
-    'fb.copyFail': '자동 복사가 안 됐습니다. 내용을 선택해 두었으니 Ctrl/Cmd+C로 복사하세요.',
+    'fb.copyFail': '자동 복사가 안 됐습니다. 아래 텍스트를 길게 눌러 복사하세요.',
     'fb.sent': '감사합니다. 피드백을 보냈습니다.',
     'fb.sendFail': '전송하지 못해 내용을 클립보드에 복사했습니다.',
     'fb.hint': '계정이나 이메일은 필요 없습니다. 내용을 클립보드에 복사해 주니 편한 방법으로 보내주세요.',
-    'fb.hintSend': '개인정보 없이 메시지만 전송됩니다.'
+    'fb.hintSend': '개인정보 없이 메시지만 전송됩니다.',
+    'fb.copyHint': '길게 눌러 복사할 수 있는 일반 텍스트입니다.',
   }
 };
 
@@ -2293,6 +2301,7 @@ function openFeedbackModal() {
         '<button type="submit" class="btn primary" data-primary>' + esc(t(hasEndpoint ? 'fb.send' : 'fb.copy')) + '</button>' +
       '</div>' +
       '<p class="feedback-hint">' + esc(t(hasEndpoint ? 'fb.hintSend' : 'fb.hint')) + '</p>' +
+      '<div id="fbOutWrap" hidden><p class="copy-hint">' + esc(t('fb.copyHint')) + '</p><pre class="copy-out" id="fbOut"></pre></div>' +
     '</form>');
 }
 function feedbackText() {
@@ -2311,14 +2320,13 @@ function submitFeedback() {
   }
   if (errEl) errEl.textContent = '';
   if (!FEEDBACK_ENDPOINT) {
-    copyText(feedbackText()).then(function (ok) {
-      if (ok) {
-        toast(t('fb.copied'));
-      } else {
-        msgEl.focus();
-        msgEl.select();
-        toast(t('fb.copyFail'));
-      }
+    const fbText = feedbackText();
+    const outWrap = document.getElementById('fbOutWrap');
+    const outEl = document.getElementById('fbOut');
+    if (outEl) outEl.textContent = fbText;
+    if (outWrap) outWrap.hidden = false;
+    copyText(fbText).then(function (ok) {
+      toast(t(ok ? 'fb.copied' : 'fb.copyFail'));
     });
     return;
   }
@@ -2344,11 +2352,7 @@ function copyCoverage() {
     } else {
       openModal(t('cov.copy'),
         '<p class="confirm-body">' + esc(t('cov.copyFail')) + '</p>' +
-        '<textarea class="input" id="covCopyArea" rows="10" readonly>' + esc(text) + '</textarea>');
-      setTimeout(function () {
-        const ta = document.getElementById('covCopyArea');
-        if (ta) { ta.focus(); ta.select(); }
-      }, 60);
+        '<pre class="copy-out" id="covCopyOut" tabindex="0">' + esc(text) + '</pre>');
     }
   });
 }
