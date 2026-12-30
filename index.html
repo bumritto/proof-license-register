@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="PROof — a free, local-only PRO license register for bars, restaurants, venues and gyms tracking ASCAP, BMI, SESAC and GMR music licenses across locations. Risk check, Proof of Coverage sheet, fee ledger and .ics renewal reminders.">
+<meta name="theme-color" content="#0F2A4A">
+<title>PROof — PRO License Register</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #F4F6F9;
+    --card: #FFFFFF;
+    --fill: #EEF1F5;
+    --fill-2: #E1E7EE;
+    --text: #0F1722;
+    --quiet: #596476;
+    --faint: #8C97A8;
+    --key: #0F2A4A;
+    --on-key: #FFFFFF;
+    --accent: #0E8A63;
+    --accent-bg: #E2F2EB;
+    --ok: #0E7A58;
+    --ok-bg: #E2F2EB;
+    --info: #1F5FAE;
+    --info-bg: #E6EFF9;
+    --warn: #9A5606;
+    --warn-bg: #FCEFD9;
+    --hot: #B4400B;
+    --hot-bg: #FCE7D8;
+    --bad: #B3261E;
+    --bad-bg: #FBE6E4;
+    --radius-card: 20px;
+    --radius-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0C1118;
+      --card: #151C26;
+      --fill: rgb(255 255 255 / .06);
+      --fill-2: rgb(255 255 255 / .12);
+      --text: #EEF2F7;
+      --quiet: #A7B1C0;
+      --faint: #76849A;
+      --key: #DCE8F6;
+      --on-key: #0C1520;
+      --accent: #54C79A;
+      --accent-bg: rgb(84 199 154 / .14);
+      --ok: #54C79A;
+      --ok-bg: rgb(84 199 154 / .14);
+      --info: #86B7F5;
+      --info-bg: rgb(134 183 245 / .14);
+      --warn: #F0B45E;
+      --warn-bg: rgb(240 180 94 / .15);
+      --hot: #F59C6B;
+      --hot-bg: rgb(245 156 107 / .17);
+      --bad: #F28B84;
+      --bad-bg: rgb(242 139 132 / .16);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  h1, h2, h3 { text-wrap: balance; }
+  [hidden] { display: none !important; }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  .num { text-align: right; }
+  .dash { color: var(--faint); }
+  .quiet { color: var(--quiet); }
+  .quiet-line { margin: 0; font-size: 13px; color: var(--quiet); }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px calc(34px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- Header ---------- */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .brand { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 14px; flex: none;
+    background: var(--key); color: var(--on-key);
+    display: grid; place-items: center;
+  }
+  .mark svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .brand-line h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+  .brand-tag { font-size: 13px; font-weight: 650; color: var(--quiet); }
+  .brand-sub { margin: 4px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.45; max-width: 62ch; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .lang-switch { display: inline-flex; background: var(--card); padding: 4px; border-radius: 999px; gap: 2px; }
+  .lang-btn {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font-size: 12.5px; font-weight: 750; letter-spacing: 0.02em;
+    min-height: 38px; min-width: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .lang-btn.active { background: var(--key); color: var(--on-key); }
+  .lang-btn:active { transform: scale(.96); }
+  .fb-btn {
+    appearance: none; border: 0; background: var(--card); color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 650; min-height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .fb-btn .ic { width: 18px; height: 18px; color: var(--quiet); }
+  .fb-btn:active { transform: scale(.97); }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: var(--card); padding: 6px; border-radius: 18px; margin-bottom: 18px;
+    position: sticky; top: 8px; z-index: 30;
+  }
+  .tab {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font-size: clamp(12px, 3.2vw, 14px); font-weight: 650;
+    min-height: 44px; padding: 0 4px; border-radius: 12px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .tab.active { background: var(--key); color: var(--on-key); }
+  .tab:active { transform: scale(.97); }
+
+  /* ---------- Shared ---------- */
+  .panel { min-width: 0; }
+  .card { background: var(--card); border-radius: var(--radius-card); padding: 18px; }
+  .panel-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel-head { min-width: 0; flex: 1 1 280px; }
+  .panel-head h2 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+  .panel-head p { margin: 5px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.5; max-width: 72ch; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; font-weight: 650; min-height: 46px; padding: 0 16px; border-radius: 12px;
+    cursor: pointer; white-space: nowrap; line-height: 1.2;
+    transition: transform 120ms ease-out, background 140ms ease-out, opacity 140ms ease-out;
+  }
+  .btn .ic { width: 18px; height: 18px; }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.danger { background: #B3261E; color: #FFFFFF; }
+  .btn.small { min-height: 40px; font-size: 13px; padding: 0 12px; border-radius: 10px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .link-btn {
+    appearance: none; border: 0; background: none; color: var(--quiet); font-size: 12.5px; font-weight: 600;
+    padding: 8px 4px; min-height: 40px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .icon-btn {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; flex: none;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .icon-btn:hover { background: var(--fill); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--bad-bg); color: var(--bad); }
+  .icon-btn:active { transform: scale(.94); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13.5px; font-weight: 600; min-height: 44px; padding: 8px 14px; border-radius: 22px;
+    cursor: pointer; text-align: left; line-height: 1.3; max-width: 100%;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .chip.active { background: var(--key); color: var(--on-key); }
+  .chip:active { transform: scale(.97); }
+
+  .notice {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--info-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .notice .ic { color: var(--info); width: 18px; height: 18px; margin-top: 1px; }
+  .notice p { margin: 0; }
+  .notice b { font-weight: 750; }
+
+  /* ---------- Checker ---------- */
+  .quiz-card { padding: 18px; margin-bottom: 14px; }
+  .quiz-top { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+  .progress { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--quiet); gap: 8px; }
+  .q { padding: 12px 0 4px; }
+  .q + .q { margin-top: 8px; }
+  .q-title { margin: 0 0 10px; font-size: 15px; font-weight: 750; letter-spacing: -0.01em; line-height: 1.35; }
+
+  .waiting { margin: 0; font-size: 13.5px; color: var(--quiet); text-align: center; padding: 20px 14px; background: var(--card); border-radius: var(--radius-card); }
+
+  .result-card { padding: 18px; }
+  .result-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .pribadge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 750; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .pri-high { background: var(--bad-bg); color: var(--bad); }
+  .pri-med { background: var(--warn-bg); color: var(--warn); }
+  .pri-low { background: var(--ok-bg); color: var(--ok); }
+  .result-counts { font-size: 12.5px; color: var(--quiet); }
+  .result-headline { margin: 8px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .res-block { margin-top: 16px; }
+  .block-label { font-size: 14px; font-weight: 750; margin-bottom: 6px; }
+  .block-note { margin: 0 0 10px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .pro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 720px) { .pro-grid { grid-template-columns: repeat(4, 1fr); } }
+  .pro-card { background: var(--fill); border-radius: 12px; padding: 12px; min-width: 0; }
+  .pro-card b { display: block; font-size: 15px; letter-spacing: 0.02em; }
+  .pro-card span { display: block; font-size: 12.5px; color: var(--quiet); line-height: 1.45; margin-top: 3px; }
+  .flags { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .flag { display: flex; gap: 10px; align-items: flex-start; background: var(--fill); border-radius: 12px; padding: 12px; }
+  .flag-tone { flex: none; font-size: 11.5px; font-weight: 750; padding: 3px 8px; border-radius: 999px; min-width: 46px; text-align: center; }
+  .tone-high .flag-tone { background: var(--bad-bg); color: var(--bad); }
+  .tone-med .flag-tone { background: var(--warn-bg); color: var(--warn); }
+  .tone-low .flag-tone { background: var(--info-bg); color: var(--info); }
+  .tone-good .flag-tone { background: var(--ok-bg); color: var(--ok); }
+  .flag b { display: block; font-size: 14px; line-height: 1.35; }
+  .flag p { margin: 3px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+  .res-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .res-cta .btn.primary { flex: 1 1 250px; }
+  .res-cta .btn:not(.primary) { flex: 1 1 220px; }
+  .res-foot { margin: 14px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---------- Register ---------- */
+  .alerts-box { background: var(--card); border-radius: var(--radius-card); padding: 16px 18px; margin-bottom: 14px; }
+  .alerts-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .alerts-head h3 { margin: 0; font-size: 15px; font-weight: 750; }
+  .alerts-head .quiet { font-size: 12.5px; }
+  .alerts-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .alert {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--fill); cursor: pointer; min-height: 54px;
+    transition: transform 120ms ease-out;
+  }
+  .alert:active { transform: scale(.985); }
+  .alert-days { flex: none; min-width: 62px; text-align: center; font-size: 12.5px; font-weight: 750; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .alert.t90 .alert-days { background: var(--info-bg); color: var(--info); }
+  .alert.t60 .alert-days { background: var(--warn-bg); color: var(--warn); }
+  .alert.t30 .alert-days { background: var(--hot-bg); color: var(--hot); }
+  .alert.t7 .alert-days { background: var(--bad-bg); color: var(--bad); }
+  .alert-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .alert-body b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .alert-body span { font-size: 12.5px; color: var(--quiet); }
+  .alert .ic { color: var(--faint); width: 18px; height: 18px; }
+  .alerts-ok { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--quiet); }
+  .alerts-ok .ic { color: var(--ok); width: 18px; height: 18px; }
+
+  .loc-card { padding: 18px; margin-bottom: 14px; }
+  .loc-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .loc-title { min-width: 0; }
+  .loc-title h3 { margin: 0; font-size: 17.5px; font-weight: 750; letter-spacing: -0.015em; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .demo-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.03em; color: var(--warn); background: var(--warn-bg); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .loc-meta { margin: 4px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .loc-meta .sep { margin: 0 6px; color: var(--faint); }
+  .loc-actions { display: flex; gap: 2px; flex: none; margin: -6px -8px 0 0; }
+  .demo-note { margin: 8px 0 0; font-size: 12.5px; color: var(--quiet); }
+
+  .matrix { margin-top: 10px; }
+  .matrix-head, .pro-row {
+    display: grid;
+    grid-template-columns: 70px 130px minmax(100px, 1fr) 88px 156px minmax(100px, 1.3fr) 40px;
+    gap: 10px; align-items: center;
+  }
+  .matrix-head { font-size: 11.5px; font-weight: 700; color: var(--quiet); padding: 0 10px 2px; }
+  .pro-row {
+    padding: 10px; border-radius: 12px; background: var(--fill); cursor: pointer; min-height: 54px;
+    margin-bottom: 6px; transition: transform 120ms ease-out, background 140ms ease-out; outline: none;
+  }
+  .pro-row:last-child { margin-bottom: 0; }
+  .pro-row:active { transform: scale(.99); }
+  .pro-row:focus-visible { box-shadow: 0 0 0 2px var(--key); }
+  .pro-name { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; }
+  .pro-license .mono { font-size: 12.5px; letter-spacing: -0.01em; }
+  .pro-fee { font-size: 13.5px; font-weight: 600; }
+  .pro-renewal { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+  .renew-date { font-weight: 600; }
+  .pro-notes { font-size: 12.5px; color: var(--quiet); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pro-edit { justify-self: end; width: 40px; height: 40px; }
+  .pro-edit .ic { color: var(--faint); width: 18px; height: 18px; }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 999px; white-space: nowrap; background: var(--fill); color: var(--quiet); }
+  .status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
+  .s-active { background: var(--ok-bg); color: var(--ok); }
+  .s-pending { background: var(--info-bg); color: var(--info); }
+  .s-renewal_soon { background: var(--warn-bg); color: var(--warn); }
+  .s-expired { background: var(--bad-bg); color: var(--bad); }
+  .s-not_needed { background: var(--fill-2); color: var(--quiet); }
+  .s-unknown { background: transparent; color: var(--quiet); box-shadow: inset 0 0 0 1px var(--fill-2); }
+
+  .daybadge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 750; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .t90 { background: var(--info-bg); color: var(--info); }
+  .t60 { background: var(--warn-bg); color: var(--warn); }
+  .t30 { background: var(--hot-bg); color: var(--hot); }
+  .t7 { background: var(--bad-bg); color: var(--bad); }
+
+  .loc-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: 12.5px; color: var(--quiet); }
+
+  @media (max-width: 780px) {
+    .matrix-head { display: none; }
+    .pro-row {
+      grid-template-columns: 1fr auto 44px;
+      grid-template-areas: "name status edit" "renewal renewal renewal" "license license license" "fee fee fee" "notes notes notes";
+      gap: 4px 8px; padding: 12px; align-items: center;
+    }
+    .pro-name { grid-area: name; }
+    .pro-status { grid-area: status; justify-self: end; }
+    .pro-edit { grid-area: edit; width: 44px; height: 44px; margin: -8px -8px -8px 0; }
+    .pro-renewal { grid-area: renewal; }
+    .pro-license { grid-area: license; }
+    .pro-fee { grid-area: fee; text-align: left; }
+    .pro-notes { grid-area: notes; -webkit-line-clamp: 3; }
+    .pro-license, .pro-fee, .pro-renewal, .pro-notes { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .pro-license::before, .pro-fee::before, .pro-renewal::before, .pro-notes::before {
+      content: attr(data-label); font-size: 11.5px; font-weight: 600; color: var(--quiet); flex: 0 0 78px;
+    }
+    .pro-notes:empty { display: none; }
+  }
+
+  .empty-card { text-align: center; padding: 34px 18px; margin-bottom: 14px; }
+  .empty-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .empty-card p { margin: 0 auto 16px; font-size: 13.5px; color: var(--quiet); max-width: 44ch; line-height: 1.5; }
+
+  .pricing-wrap { margin-top: 20px; }
+  .pricing-title { margin: 0 0 8px 4px; font-size: 15px; font-weight: 750; }
+  .pricing { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px) { .pricing { grid-template-columns: 1fr 1fr; } }
+  .plan { background: var(--card); border-radius: var(--radius-card); padding: 16px 18px; }
+  .plan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .plan-name { font-size: 15px; font-weight: 750; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .soon { font-size: 11.5px; font-weight: 700; color: var(--accent); background: var(--accent-bg); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .plan-price { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .plan-price span { font-size: 13px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
+  .plan p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .pricing-note { margin: 10px 4px 0; font-size: 12px; color: var(--quiet); text-align: center; }
+
+  /* ---------- Coverage ---------- */
+  .cov-controls { padding: 16px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
+  @media (min-width: 800px) { .cov-controls { grid-template-columns: 210px minmax(0, 1fr) auto; } }
+  .cov-field { min-width: 0; }
+  .cov-field label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+  .cov-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cov-tip { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .cov-swipe { display: none; margin-top: -6px; font-weight: 600; }
+  @media (max-width: 720px) { .cov-swipe { display: block; } }
+
+  .sheet-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .sheet-paper {
+    width: 100%; max-width: 840px; margin: 0 auto;
+    background: #FFFFFF; color: #17212E;
+    border-radius: 14px; padding: 34px 38px 30px;
+    box-shadow: 0 1px 2px rgb(10 20 35 / .06), 0 10px 34px rgb(10 20 35 / .08);
+    font-size: 13px; line-height: 1.45; word-break: normal;
+  }
+  @media (max-width: 720px) { .sheet-paper { width: 680px; padding: 24px 24px 22px; } }
+  .sh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid #0F2A4A; margin-bottom: 18px; }
+  .sh-brand { font-size: 19px; font-weight: 800; color: #0F2A4A; letter-spacing: -0.01em; white-space: nowrap; }
+  .sh-brand span { font-size: 11.5px; font-weight: 600; color: #5A6577; margin-left: 8px; letter-spacing: 0; }
+  .sh-when { font-size: 11.5px; color: #5A6577; text-align: right; }
+  .sh-title { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; color: #0F2A4A; line-height: 1.15; }
+  .sh-sub { margin: 4px 0 0; font-size: 13px; color: #5A6577; }
+  .sh-venue { margin-top: 14px; }
+  .sh-biz { font-size: 15px; font-weight: 700; }
+  .sh-scope { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+  .sh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 20px; }
+  .sh-stat { background: #F1F4F8; border-radius: 10px; padding: 11px 14px; min-width: 0; }
+  .sh-k { display: block; font-size: 11px; font-weight: 700; color: #5A6577; }
+  .sh-v { display: block; font-size: 20px; font-weight: 800; color: #0F2A4A; letter-spacing: -0.02em; margin-top: 2px; }
+  .sh-v-sm { font-size: 13.5px; letter-spacing: 0; line-height: 1.45; word-break: keep-all; }
+  .sh-h2 { margin: 18px 0 6px; font-size: 13px; font-weight: 800; color: #0F2A4A; }
+  .sh-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 2px 0 6px; font-size: 12px; }
+  .sh-table th { text-align: left; font-size: 10.5px; font-weight: 700; color: #5A6577; padding: 6px 7px; border-bottom: 1.5px solid #17212E; vertical-align: bottom; }
+  .sh-table td { padding: 7px 7px; border-bottom: 1px solid #DCE3EB; vertical-align: top; overflow-wrap: break-word; word-break: break-word; }
+  .sh-status { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+  .sh-status i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #6B7280; }
+  .sh-status.st-active { color: #0E7A58; } .sh-status.st-active i { background: #0E8A63; }
+  .sh-status.st-pending { color: #1F5FAE; } .sh-status.st-pending i { background: #1F5FAE; }
+  .sh-status.st-renewal_soon { color: #9A5606; } .sh-status.st-renewal_soon i { background: #B4650C; }
+  .sh-status.st-expired { color: #B3261E; } .sh-status.st-expired i { background: #B3261E; }
+  .sh-status.st-not_needed, .sh-status.st-unknown { color: #5A6577; }
+  .sh-loc-block { margin-top: 14px; break-inside: avoid; }
+  .sh-loc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 2px; }
+  .sh-loc-head h2 { margin: 0; font-size: 16px; font-weight: 800; color: #0F2A4A; letter-spacing: -0.01em; }
+  .sh-loc-head span { font-size: 11.5px; color: #5A6577; }
+  .sh-foot { margin-top: 22px; padding-top: 12px; border-top: 1.5px solid #17212E; }
+  .sh-foot p { margin: 0; font-size: 10.5px; color: #4B5563; line-height: 1.55; }
+  .sh-foot strong { color: #17212E; }
+  .sh-sig { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 14px; font-size: 10.5px; color: #4B5563; }
+  .sh-line { display: inline-block; width: 150px; border-bottom: 1px solid #8A94A3; height: 13px; vertical-align: baseline; margin-left: 4px; }
+  .sh-empty { padding: 26px 0; text-align: center; color: #5A6577; font-size: 13px; }
+
+  /* ---------- Fees ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0B2240 0%, #123A63 60%, #0E5A4C 135%);
+    color: #FFFFFF; border-radius: var(--radius-card); padding: 20px 22px; margin-bottom: 14px;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -80px; width: 230px; height: 230px; border-radius: 50%;
+    background: radial-gradient(circle, rgb(84 199 154 / .30), transparent 70%); pointer-events: none;
+  }
+  .hero-label { font-size: 13px; color: rgb(255 255 255 / .78); font-weight: 600; }
+  .hero-figure { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0; }
+  .hero-figure span { font-size: 15px; font-weight: 600; color: rgb(255 255 255 / .72); letter-spacing: 0; margin-left: 8px; }
+  .hero-sub { font-size: 13px; color: rgb(255 255 255 / .82); line-height: 1.45; }
+
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (min-width: 860px) { .two-col { grid-template-columns: 1fr 1fr; } }
+  .two-col .card { min-width: 0; }
+  .card > h3 { margin: 0 0 14px; font-size: 15px; font-weight: 750; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 650; margin-bottom: 6px; }
+  .bar-head span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .bar-track { height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-fill.loc { background: var(--key); }
+  .bar-sub { font-size: 12px; color: var(--quiet); margin-top: 5px; line-height: 1.4; }
+
+  .up-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .up-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--fill); border-radius: 12px; padding: 10px 12px; min-height: 54px; cursor: pointer;
+    min-width: 0; max-width: 100%; transition: transform 120ms ease-out;
+  }
+  .up-row:active { transform: scale(.985); }
+  .up-date { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .up-date b { font-size: 13.5px; font-weight: 700; }
+  .up-date span { display: block; max-width: 100%; font-size: 12.5px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .up-date span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  }
+  .up-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  .up-days { font-size: 12px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+  .up-fee { font-size: 13px; font-weight: 650; min-width: 54px; text-align: right; }
+
+  .ics-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .ics-copy { flex: 1 1 300px; min-width: 0; }
+  .ics-copy h3 { margin-bottom: 6px; }
+  .ics-copy p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .ics-extra { margin-top: 4px !important; font-size: 12px !important; }
+  .ics-card .btn { flex: 0 1 auto; }
+  @media (max-width: 520px) { .ics-card .btn { width: 100%; } }
+
+  /* ---------- Footer ---------- */
+  .foot { margin-top: 22px; }
+  .data-card { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px 18px; }
+  .data-copy { flex: 1 1 280px; min-width: 0; }
+  .data-copy h3 { margin: 0 0 4px; font-size: 15px; font-weight: 750; }
+  .data-copy p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; max-width: 62ch; }
+  .data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fineprint { margin: 14px 4px 0; font-size: 12px; color: var(--quiet); line-height: 1.55; }
+  .version { margin: 8px 4px 0; font-size: 11.5px; color: var(--faint); }
+
+  /* ---------- Modal ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgb(6 12 22 / .52); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+  @media (min-width: 640px) { .overlay { align-items: center; padding: 24px; } }
+  .modal-box {
+    width: 100%; max-width: 540px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+    background: var(--card); color: var(--text);
+    border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgb(0 0 0 / .22); outline: none; -webkit-overflow-scrolling: touch;
+  }
+  @media (min-width: 640px) { .modal-box { border-radius: 22px; padding-bottom: 18px; } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -0.015em; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+  .modal-intro { margin: 0 0 14px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .confirm-body { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--text); }
+
+  .form { display: grid; gap: 14px; }
+  .field { min-width: 0; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
+  .input {
+    width: 100%; appearance: none; -webkit-appearance: none; border: 0; outline: none;
+    background: var(--fill); color: var(--text); font-size: 15px;
+    min-height: 48px; padding: 12px 14px; border-radius: 12px;
+    transition: box-shadow 120ms ease-out;
+  }
+  .input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .input::placeholder { color: var(--faint); }
+  textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
+  input[type="date"].input { min-height: 48px; }
+  select.input { cursor: pointer; padding-right: 40px; }
+  .select-wrap { position: relative; }
+  .select-ic { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--quiet); width: 18px; height: 18px; }
+  .date-row { display: flex; gap: 8px; }
+  .date-row .input { flex: 1; min-width: 0; }
+  .form-error { margin: -4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--bad); }
+  .form-error:empty { display: none; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .form-actions .btn { flex: 1; }
+  @media (min-width: 520px) { .form-actions .btn { flex: 0 0 auto; min-width: 116px; } }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--quiet); display: inline-block; }
+  .sdot.active { background: var(--ok); }
+  .sdot.pending { background: var(--info); }
+  .sdot.renewal_soon { background: var(--warn); }
+  .sdot.expired { background: var(--bad); }
+  .sdot.not_needed { background: var(--quiet); }
+  .sdot.unknown { background: transparent; box-shadow: inset 0 0 0 1.5px var(--quiet); }
+  .feedback-hint { margin: 2px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px); z-index: 100;
+    background: var(--text); color: var(--ground);
+    font-size: 13.5px; font-weight: 650; padding: 11px 18px; border-radius: 999px;
+    max-width: calc(100vw - 32px); text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); }
+    .brand-line h1 { font-size: 21px; }
+    .panel-head h2 { font-size: 21px; }
+    .result-headline { font-size: 19px; }
+    .hero-figure { font-size: 34px; }
+    .loc-card, .alerts-box, .result-card, .quiz-card { padding: 16px 14px; }
+    .sh-stats { grid-template-columns: 1fr 1fr 1fr; }
+    .sh-v { font-size: 17px; }
+  }
+
+  /* ---------- Print: only the Proof of Coverage sheet ---------- */
+  @media print {
+    @page { size: letter; margin: 0.55in; }
+    html, body { background: #FFFFFF !important; }
+    body { font-size: 12px; }
+    .wrap { max-width: none; margin: 0; padding: 0; }
+    .wrap > header, .wrap > nav, .wrap > footer { display: none !important; }
+    .wrap > main { display: block !important; }
+    main > .panel { display: none !important; }
+    main > #panel-coverage { display: block !important; }
+    #panel-coverage > *:not(.sheet-scroll) { display: none !important; }
+    #panel-coverage > .sheet-scroll { display: block !important; overflow: visible !important; padding: 0 !important; }
+    .overlay, .toast { display: none !important; }
+    .sheet-paper {
+      width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #FFFFFF !important;
+    }
+    .sheet-paper, .sheet-paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sh-loc-block, .sh-table tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10L4 20zM13 7l3.5 3.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15V5a1 1 0 0 1 1-1h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.2l2.4 2.4 4.6-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6l7-3zM9 12l2.2 2.2 4-4.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3L12 4zM12 10v4.5M12 17.3v.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 3.5V5z"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div>
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1 data-i18n="brand.name">PROof</h1>
+          <span class="brand-tag" data-i18n="brand.tag">PRO License Register</span>
+        </div>
+        <p class="brand-sub" data-i18n="brand.sub"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-act="set-lang" data-lang="en" aria-label="English">EN</button>
+        <button type="button" class="lang-btn" data-act="set-lang" data-lang="ko" aria-label="한국어">KO</button>
+      </div>
+      <button type="button" class="fb-btn" data-act="open-feedback">
+        <svg class="ic" aria-hidden="true"><use href="#i-msg"></use></svg>
+        <span data-i18n="header.feedback">Feedback</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" data-i18n-aria="tabs.aria" aria-label="Sections">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-act="tab" data-tab="checker" data-i18n="tabs.checker"></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-act="tab" data-tab="register" data-i18n="tabs.register"></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-act="tab" data-tab="coverage" data-i18n="tabs.coverage"></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-act="tab" data-tab="fees" data-i18n="tabs.fees"></button>
+  </nav>
+
+  <main>
+    <section class="panel" id="panel-checker" role="tabpanel">
+      <div id="checkerRoot"></div>
+    </section>
+
+    <section class="panel" id="panel-register" role="tabpanel" hidden>
+      <div id="registerRoot"></div>
+    </section>
+
+    <section class="panel" id="panel-coverage" role="tabpanel" hidden>
+      <div id="coverageControls"></div>
+      <div class="sheet-scroll">
+        <article class="sheet-paper" id="sheet" aria-label="Proof of Coverage"></article>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-fees" role="tabpanel" hidden>
+      <div id="feesRoot"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <section class="card data-card">
+      <div class="data-copy">
+        <h3 data-i18n="foot.dataTitle"></h3>
+        <p data-i18n="foot.dataBody"></p>
+      </div>
+      <div class="data-actions">
+        <button type="button" class="btn small" data-act="export-json">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg><span data-i18n="foot.export"></span>
+        </button>
+        <button type="button" class="btn small" data-act="import-json">
+          <svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg><span data-i18n="foot.import"></span>
+        </button>
+      </div>
+    </section>
+    <p class="fineprint" data-i18n="foot.disclaimer"></p>
+    <p class="version" data-i18n="foot.version"></p>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button type="button" class="icon-btn" data-act="modal-close" aria-label="Close">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+
+/* Optional feedback endpoint. Leave empty to keep feedback copy-to-clipboard only.
+   If set (e.g. a Cloudflare Worker URL), feedback is POSTed as JSON {category, message, context}. */
+const FEEDBACK_ENDPOINT = '';
+
+const STORAGE_KEY = 'proof_license_register_v1';
+const TAB_KEY = 'proof_tab';
+const PROS = ['ASCAP', 'BMI', 'SESAC', 'GMR'];
+const STATUSES = ['active', 'pending', 'renewal_soon', 'expired', 'not_needed', 'unknown'];
+const ALERT_STATUSES = ['active', 'renewal_soon', 'pending'];
+const VENUE_TYPES = ['bar', 'restaurant', 'live_music', 'dj_karaoke', 'sports_bar', 'gym', 'cafe_retail'];
+const CHECK_KEYS = ['venue', 'live', 'tv', 'streaming', 'locations'];
+const DAY = 86400000;
+
+/* ============================== i18n ============================== */
+const I18N = {
+  en: {
+    'meta.title': 'PROof — PRO License Register',
+    'brand.name': 'PROof',
+    'brand.tag': 'PRO License Register',
+    'brand.sub': 'Track ASCAP · BMI · SESAC · GMR music licenses across every location — stored only in this browser.',
+    'header.feedback': 'Feedback',
+    'tabs.aria': 'Sections',
+    'tabs.checker': 'Risk Check',
+    'tabs.register': 'Register',
+    'tabs.coverage': 'Coverage',
+    'tabs.fees': 'Fee Ledger',
+
+    'chk.title': 'Which PRO licenses does your venue need?',
+    'chk.sub': 'Five quick questions about how music is used at your venue. You’ll get the organizations to verify and the risks to raise with them.',
+    'chk.discBold': 'Informational tool only — not legal advice.',
+    'chk.discRest': 'Requirements and fees are set by each PRO. Verify coverage directly with ASCAP, BMI, SESAC, or GMR.',
+    'chk.progress': '{n} of 5 answered',
+    'chk.reset': 'Reset answers',
+    'chk.q1': '1. What kind of venue is it?',
+    'chk.q2': '2. Do you have live music, DJs, karaoke, or hosted performances?',
+    'chk.q3': '3. Do you show TV or sports broadcasts with sound on?',
+    'chk.q4': '4. What plays music in the background?',
+    'chk.q5': '5. How many locations do you operate?',
+    'chk.waiting': 'Answer all five questions to see your checklist.',
+    'venue.bar': 'Bar / nightclub',
+    'venue.restaurant': 'Restaurant / café',
+    'venue.live_music': 'Live-music venue',
+    'venue.dj_karaoke': 'DJ / karaoke',
+    'venue.sports_bar': 'Sports bar',
+    'venue.gym': 'Gym / fitness studio',
+    'venue.cafe_retail': 'Café / retail / other',
+    'q2opt.yes': 'Yes, regularly',
+    'q2opt.occasional': 'Occasionally / seasonal',
+    'q2opt.no': 'No',
+    'q3opt.yes': 'Yes, most days',
+    'q3opt.occasional': 'Sometimes (big games, events)',
+    'q3opt.no': 'No / muted',
+    'stream.commercial': 'Commercial licensed service (Soundtrack Your Brand, Cloud Cover, …)',
+    'stream.personal': 'Personal account (Spotify, Apple Music, YouTube)',
+    'stream.radio_tv': 'Radio / TV only',
+    'stream.none': 'No music',
+    'locs.one': '1',
+    'locs.few': '2–5',
+    'locs.many': '6–20',
+    'locs.many20': '20+',
+
+    'res.headAll': 'Verify all four PROs: ASCAP, BMI, SESAC & GMR',
+    'res.headCommercial': 'You may already be covered by your commercial music service',
+    'res.headNone': 'No music use reported — no PRO license looks necessary right now',
+    'res.priHigh': 'High priority',
+    'res.priMed': 'Worth checking',
+    'res.priLow': 'Low risk',
+    'res.highCount': '{n} high-priority flag(s)',
+    'res.medCount': '{n} to check',
+    'res.prosTitle': 'Likely PROs to verify',
+    'res.prosNoteAll': 'These four organizations license public performance of music in the U.S. Contact each one and keep their written answer on file.',
+    'res.prosNoteCommercial': 'If your music service’s written coverage list matches your venue type and capacity, no separate PRO license should be needed for background music — confirm with each PRO before relying on it.',
+    'res.prosNoteNone': 'If you add music, live performances, or TV with sound later, run this check again.',
+    'res.proAscap': 'Most active with bars, restaurants, and gyms — verify first.',
+    'res.proBmi': 'Second-largest catalog; routinely contacts venues and follows up by mail.',
+    'res.proSesac': 'Smaller catalog, known for repeated follow-up letters and calls.',
+    'res.proGmr': 'Licenses only the publishers it represents — ask whether they claim your venue.',
+    'res.flagsTitle': 'Key risk flags',
+    'res.toneHigh': 'High',
+    'res.toneMed': 'Medium',
+    'res.toneLow': 'Low',
+    'res.toneGood': 'Good',
+    'res.fPersonalT': 'Personal streaming account in a business',
+    'res.fPersonalB': 'Spotify, Apple Music, and YouTube personal plans are for personal, non-commercial use. Playing them in a bar, gym, or restaurant is a public performance that the subscription does not cover. Switch to a commercial licensed service or license the PROs.',
+    'res.fLiveYesT': 'Live music, DJ, or karaoke',
+    'res.fLiveYesB': 'Live performances involve the most PROs at once. Hosting songs without a license is the most common source of back-fee claims, so confirm coverage in writing before the next event.',
+    'res.fLiveOccT': 'Occasional performances',
+    'res.fLiveOccB': 'Even seasonal or one-off performances (a band, a DJ night, karaoke) count as public performances. Ask the PROs whether their license covers occasional events or offers a short-term license.',
+    'res.fTvT': 'TV / sports broadcasts with sound',
+    'res.fTvB': 'Broadcast TV and sports include music. Some of it is covered by the broadcaster and some is not, and a PRO representative may still ask how you show TV. Keep your provider and setup on record.',
+    'res.fCommercialT': 'Commercial music service on file',
+    'res.fCommercialB': 'Keep a copy of your service’s coverage list (venue type, capacity) and your subscription receipt — it is the fastest answer to a PRO inquiry.',
+    'res.fRadioTvT': 'Radio or TV as the only source',
+    'res.fRadioTvB': 'Music inside radio and TV broadcasts may still be treated as a public performance depending on how it is played — ask the PRO to explain their position in writing.',
+    'res.fMultiT': 'Multiple locations',
+    'res.fMultiB': 'Each location is tracked separately by the PROs — a license at one address does not cover another. Register every address and ask each PRO about multi-location terms.',
+    'res.fVenueT': 'High-contact venue type',
+    'res.fVenueB': 'Bars, live-music venues, karaoke spots, and sports bars are among the most frequently contacted by all four PROs.',
+    'res.fGymT': 'Gym / fitness studio',
+    'res.fGymB': 'Music played for members and classes in a gym is a public performance — PROs actively license fitness studios.',
+    'res.fRestT': 'Restaurant / café',
+    'res.fRestB': 'Restaurants and cafés with music or TV are routinely contacted by ASCAP and BMI. Have your music source details ready.',
+    'res.fNoMusicT': 'No music reported',
+    'res.fNoMusicB': 'With no music, live shows, or TV sound, no PRO license appears necessary today. Re-run this check if that changes.',
+    'res.fNoneT': 'Nothing flagged',
+    'res.fNoneB': 'Keep records of your music setup in case a PRO representative contacts you.',
+    'res.ctaRegister': 'Open my License Register',
+    'res.ctaAddLoc': 'Add this venue to the register',
+    'res.resultFooter': 'Informational tool only — not legal advice. Verify coverage directly with each PRO.',
+
+    'reg.title': 'License Register',
+    'reg.sub': 'Every location × every PRO (ASCAP, BMI, SESAC, GMR) in one matrix. Tap any row to edit it.',
+    'reg.addLoc': 'Add location',
+    'reg.clearDemo': 'Clear demo / Start fresh',
+    'reg.demoCleared': 'Demo data cleared — the register is yours.',
+    'reg.demoNote': 'Sample records to show how the register looks — edit them or clear the demo anytime.',
+    'reg.emptyTitle': 'No locations yet',
+    'reg.emptyBody': 'Add your first venue to start tracking its four PRO licenses and renewal dates.',
+    'reg.alertsTitle': 'Renewal alerts',
+    'reg.alertsWindow': 'within 90 days',
+    'reg.noAlerts': 'No renewals due in the next 90 days.',
+    'reg.renewsOn': 'Renews {date}',
+    'reg.renewsOnFee': 'Renews {date} · {fee}',
+    'reg.footActive': '{n} of 4 PROs active',
+    'reg.footNext': 'Next renewal {date}',
+    'reg.footNextDays': 'Next renewal {date} ({days})',
+    'reg.footNoNext': 'No renewal scheduled',
+    'reg.footAnnual': 'Annual {amount}',
+    'reg.previewNote': 'Beta preview: multi-location is open to try free until Pro launches.',
+    'reg.pricingTitle': 'Plans',
+    'reg.planFreeName': 'Free',
+    'reg.planFreePrice': '$0',
+    'reg.planFreeDesc': '1 location · renewal alerts · printable Proof of Coverage',
+    'reg.planProName': 'Pro',
+    'reg.planProSoon': 'Coming soon',
+    'reg.planProPrice': '$19',
+    'reg.planProPer': '/mo',
+    'reg.planProDesc': 'Unlimited locations · email reminders · fee history',
+    'reg.planNote': 'No checkout yet — everything in this preview is free while Pro is being built.',
+
+    'col.pro': 'PRO',
+    'col.status': 'Status',
+    'col.license': 'License / Account #',
+    'col.fee': 'Annual fee',
+    'col.renewal': 'Renewal date',
+    'col.notes': 'Contact / notes',
+
+    'status.active': 'Active',
+    'status.pending': 'Pending',
+    'status.renewal_soon': 'Renewal Soon',
+    'status.expired': 'Expired',
+    'status.not_needed': 'Not Needed',
+    'status.unknown': 'Unknown',
+
+    'days.in': 'in {d}d',
+    'days.today': 'today',
+    'days.overdue': '{d}d overdue',
+
+    'btn.edit': 'Edit',
+    'btn.delete': 'Delete',
+    'btn.save': 'Save',
+    'btn.cancel': 'Cancel',
+    'btn.close': 'Close',
+    'btn.editLoc': 'Edit location',
+    'btn.delLoc': 'Delete location',
+    'btn.editPro': 'Edit license',
+    'btn.clear': 'Clear',
+
+    'locForm.addTitle': 'Add location',
+    'locForm.editTitle': 'Edit location',
+    'locForm.name': 'Venue name',
+    'locForm.namePh': 'e.g. The Copper Tap',
+    'locForm.addr': 'Address / city',
+    'locForm.addrPh': 'e.g. 1420 W Main St, Austin, TX',
+    'locForm.type': 'Venue type',
+    'locForm.cap': 'Capacity / sq ft (optional)',
+    'locForm.capPh': 'e.g. 140 seats · 2,800 sq ft',
+    'locForm.save': 'Save location',
+    'locForm.nameRequired': 'Enter a venue name.',
+    'locForm.delTitle': 'Delete this location?',
+    'locForm.delBody': '“{name}” and its four PRO entries will be removed from this device. This cannot be undone.',
+    'locForm.delBtn': 'Delete location',
+
+    'proForm.status': 'Status',
+    'proForm.license': 'License / account #',
+    'proForm.licensePh': 'e.g. ASCAP-48210-7',
+    'proForm.fee': 'Annual fee (USD)',
+    'proForm.feePh': 'e.g. 1180',
+    'proForm.renewal': 'Renewal date',
+    'proForm.notes': 'Account contact / notes',
+    'proForm.notesPh': 'Rep name, phone, invoice #, how the fee was calculated…',
+
+    'toast.saved': 'Saved',
+    'toast.deleted': 'Deleted',
+    'toast.exported': 'Backup file downloaded.',
+    'toast.imported': 'Restored {n} location(s).',
+    'toast.importedInvalid': 'That file is not a valid PROof backup.',
+    'toast.icsDone': 'Calendar file downloaded — open it to add the reminders.',
+
+    'cov.title': 'Proof of Coverage',
+    'cov.sub': 'A one-page summary of every license and renewal date. Print it or save it as a PDF — and keep it ready the next time a PRO representative calls.',
+    'cov.scope': 'Scope',
+    'cov.scopeAll': 'All locations ({n})',
+    'cov.business': 'Business / group name (optional)',
+    'cov.businessPh': 'e.g. Copper Hospitality Group',
+    'cov.print': 'Print / Save as PDF',
+    'cov.copy': 'Copy text summary',
+    'cov.tip': 'Tip: in the print dialog choose “Save as PDF” and keep background graphics on. If your app blocks printing, use “Copy text summary” instead.',
+    'cov.swipe': 'Swipe sideways to see the full page. Printing fits the sheet to letter paper.',
+    'cov.copied': 'Text summary copied to the clipboard.',
+    'cov.copyFail': 'Could not copy automatically. The text is selected below — copy it manually.',
+    'cov.sheetTitle': 'Proof of Coverage',
+    'cov.sheetSub': 'Summary of music performance licenses on record',
+    'cov.prepared': 'Prepared {when}',
+    'cov.statActive': 'Active licenses',
+    'cov.statPros': 'PROs covered',
+    'cov.statNext': 'Next renewal',
+    'cov.matrix': 'Coverage matrix',
+    'cov.colLoc': 'Location',
+    'cov.noLoc': 'No locations on record.',
+    'cov.footerStrong': 'Prepared locally — not an official PRO certificate.',
+    'cov.footerBody': 'Generated from records entered by the venue operator on this device. Not a statement from ASCAP, BMI, SESAC, or GMR. Verify current coverage directly with each organization. Informational record only — not legal advice.',
+    'cov.sigBy': 'Records maintained by',
+    'cov.sigReviewed': 'Last reviewed',
+
+    'fees.title': 'Fee Ledger & Renewal Calendar',
+    'fees.sub': 'What you pay each year, by PRO and by location — plus a calendar file with renewal alarms.',
+    'fees.total': 'Total annual license spend',
+    'fees.perYear': 'USD / yr',
+    'fees.perMo': '≈ {amount}/mo',
+    'fees.activeLine': '{n} active licenses across {m} locations',
+    'fees.activeLineOne': '{n} active licenses across 1 location',
+    'fees.pendingLine': 'Pending: {amount}',
+    'fees.byPro': 'By PRO',
+    'fees.byLoc': 'By location',
+    'fees.barSub': '{n} active license(s)',
+    'fees.upcoming': 'Upcoming renewals',
+    'fees.noUpcoming': 'No renewal dates on active licenses yet.',
+    'fees.noneActive': 'No active licenses yet — mark licenses Active in the Register to see totals.',
+    'fees.icsTitle': 'Renewal calendar (.ics)',
+    'fees.icsNote': '{n} renewal event(s) · alarms 90 / 60 / 30 / 7 days before — opens in Apple Calendar, Google Calendar, or Outlook.',
+    'fees.icsDisabled': 'Add an active license with a renewal date to export reminders.',
+    'fees.icsBtn': 'Export renewal reminders (.ics)',
+    'fees.icsExtra': 'Includes Active and Renewal Soon licenses.',
+
+    'foot.dataTitle': 'Your data stays on this device',
+    'foot.dataBody': 'Everything is stored in your browser’s localStorage. No account, no server, nothing uploaded.',
+    'foot.export': 'Export JSON backup',
+    'foot.import': 'Import JSON restore',
+    'foot.disclaimer': 'PROof is a record-keeping and reminder tool. It is not legal advice, and it does not enter into, negotiate, or interpret licenses for you. Requirements and fees are set by ASCAP, BMI, SESAC, and GMR — always verify coverage directly with each PRO.',
+    'foot.version': 'PROof — PRO License Register · v1.0 preview',
+
+    'imp.title': 'Replace current data?',
+    'imp.body': 'This backup contains {n} location(s). It will replace the {m} location(s) saved on this device.',
+    'imp.btn': 'Replace data',
+
+    'fb.title': 'Send feedback',
+    'fb.sub': 'Found a bug, want a feature, or have a pricing opinion? Tell us — it directly shapes the next version.',
+    'fb.cat': 'Category',
+    'fb.catBug': 'Bug',
+    'fb.catIdea': 'Feature idea',
+    'fb.catPricing': 'Pricing',
+    'fb.catCopy': 'Wording / typo',
+    'fb.catOther': 'Other',
+    'fb.msg': 'Message',
+    'fb.msgPh': 'What happened, what you expected, or what you would pay for…',
+    'fb.copy': 'Copy feedback',
+    'fb.send': 'Send feedback',
+    'fb.empty': 'Write a short message first.',
+    'fb.copied': 'Copied — paste it into an email or message to send it.',
+    'fb.copyFail': 'Could not copy automatically — the text is selected. Press Ctrl/Cmd+C to copy.',
+    'fb.sent': 'Thanks — feedback sent.',
+    'fb.sendFail': 'Could not send — the feedback was copied to your clipboard instead.',
+    'fb.hint': 'No account or email needed. Feedback is copied to your clipboard so you can send it however you like.',
+    'fb.hintSend': 'Your message is sent with no personal details attached.'
+  },
+  ko: {
+    'meta.title': 'PROof — 공연음악 라이선스 원장',
+    'brand.name': 'PROof',
+    'brand.tag': '공연음악 라이선스 원장',
+    'brand.sub': '매장별 ASCAP · BMI · SESAC · GMR 라이선스를 한곳에서 관리 — 모든 기록은 이 브라우저에만 저장됩니다.',
+    'header.feedback': '피드백',
+    'tabs.aria': '메뉴',
+    'tabs.checker': '위험 진단',
+    'tabs.register': '원장',
+    'tabs.coverage': '증명서',
+    'tabs.fees': '비용·알림',
+
+    'chk.title': '우리 매장에는 어떤 PRO 라이선스가 필요할까요?',
+    'chk.sub': '매장에서 음악을 어떻게 쓰는지 5가지만 답하면, 확인해야 할 단체와 함께 짚어볼 위험 신호를 정리해 드립니다.',
+    'chk.discBold': '참고용 정보 도구이며 법률 자문이 아닙니다.',
+    'chk.discRest': '요건과 요금은 각 PRO가 정합니다. 적용 여부는 ASCAP·BMI·SESAC·GMR에 직접 확인하세요.',
+    'chk.progress': '5문항 중 {n}문항 응답',
+    'chk.reset': '답변 초기화',
+    'chk.q1': '1. 어떤 업종의 매장인가요?',
+    'chk.q2': '2. 라이브 공연·DJ·노래방·행사 공연이 있나요?',
+    'chk.q3': '3. 소리가 켜진 TV·스포츠 중계를 트나요?',
+    'chk.q4': '4. 배경음악은 무엇으로 트나요?',
+    'chk.q5': '5. 운영 중인 매장이 몇 곳인가요?',
+    'chk.waiting': '5문항에 모두 답하면 확인 결과를 보여드립니다.',
+    'venue.bar': '바·나이트클럽',
+    'venue.restaurant': '레스토랑·카페',
+    'venue.live_music': '라이브 공연장',
+    'venue.dj_karaoke': 'DJ·노래방',
+    'venue.sports_bar': '스포츠 바',
+    'venue.gym': '헬스장·피트니스',
+    'venue.cafe_retail': '카페·소매점·기타',
+    'q2opt.yes': '네, 정기적으로',
+    'q2opt.occasional': '가끔·시즌별',
+    'q2opt.no': '아니요',
+    'q3opt.yes': '네, 거의 매일',
+    'q3opt.occasional': '가끔 (큰 경기·행사 때)',
+    'q3opt.no': '아니요·음소거',
+    'stream.commercial': '상업용 라이선스 서비스 (Soundtrack Your Brand, Cloud Cover 등)',
+    'stream.personal': '개인 계정 (Spotify, Apple Music, YouTube)',
+    'stream.radio_tv': '라디오·TV만',
+    'stream.none': '음악 없음',
+    'locs.one': '1곳',
+    'locs.few': '2~5곳',
+    'locs.many': '6~20곳',
+    'locs.many20': '20곳 이상',
+
+    'res.headAll': '4개 PRO 모두 확인하세요: ASCAP·BMI·SESAC·GMR',
+    'res.headCommercial': '상업용 음악 서비스로 이미 커버될 수 있습니다',
+    'res.headNone': '음악 사용이 없다고 답하셨습니다 — 지금은 PRO 라이선스가 필요해 보이지 않습니다',
+    'res.priHigh': '우선순위 높음',
+    'res.priMed': '확인 필요',
+    'res.priLow': '위험 낮음',
+    'res.highCount': '높은 우선순위 {n}건',
+    'res.medCount': '확인 필요 {n}건',
+    'res.prosTitle': '확인해야 할 PRO',
+    'res.prosNoteAll': '미국에서 음악 공연(퍼블릭 퍼포먼스)을 라이선스하는 4개 단체입니다. 각 단체에 문의하고 서면 답변을 보관하세요.',
+    'res.prosNoteCommercial': '음악 서비스의 커버리지 문서가 매장 업종·수용인원과 일치한다면 배경음악에 별도 PRO 라이선스는 필요 없어야 합니다. 다만 의존하기 전에 각 PRO에 확인하세요.',
+    'res.prosNoteNone': '나중에 음악·라이브 공연·소리 켜진 TV를 도입하면 다시 진단해 보세요.',
+    'res.proAscap': '바·레스토랑·헬스장에 가장 적극적으로 연락하는 단체입니다. 먼저 확인하세요.',
+    'res.proBmi': '두 번째로 큰 음원 목록을 보유하며, 매장에 자주 연락하고 우편으로 독촉합니다.',
+    'res.proSesac': '규모는 작지만 반복적인 우편·전화 독촉으로 알려져 있습니다.',
+    'res.proGmr': '자사가 대리하는 출판사만 라이선스합니다. 매장에 연락이 오는지 확인하세요.',
+    'res.flagsTitle': '주요 위험 신호',
+    'res.toneHigh': '높음',
+    'res.toneMed': '중간',
+    'res.toneLow': '낮음',
+    'res.toneGood': '양호',
+    'res.fPersonalT': '영업장에서 개인 스트리밍 계정 사용',
+    'res.fPersonalB': 'Spotify·Apple Music·YouTube 개인 요금제는 비상업적 개인용입니다. 바·헬스장·식당에서 재생하는 것은 구독으로 커버되지 않는 공연입니다. 상업용 라이선스 서비스로 바꾸거나 PRO 라이선스를 받으세요.',
+    'res.fLiveYesT': '라이브 공연·DJ·노래방',
+    'res.fLiveYesB': '라이브 공연은 한 번에 가장 많은 PRO가 엮이는 영역입니다. 무허가 공연은 소급 청구의 가장 흔한 원인이니, 다음 행사 전에 서면으로 적용 여부를 확인하세요.',
+    'res.fLiveOccT': '가끔 있는 공연',
+    'res.fLiveOccB': '시즌·일회성 공연(밴드, DJ 나이트, 노래방)도 공연에 해당합니다. PRO에 가끔 있는 행사도 커버되는지, 아니면 단기 라이선스가 있는지 물어보세요.',
+    'res.fTvT': '소리 켜진 TV·스포츠 중계',
+    'res.fTvB': 'TV·스포츠 중계에는 음악이 들어 있습니다. 방송사가 커버하는 부분도 있고 아닌 부분도 있으며, PRO 담당자가 TV 설치·시청 방식에 대해 물을 수 있습니다. 서비스 제공사와 설치 형태를 기록해 두세요.',
+    'res.fCommercialT': '상업용 음악 서비스 보유',
+    'res.fCommercialB': '서비스의 커버리지 문서(업종·수용인원)와 구독 영수증을 보관하세요. PRO 문의에 가장 빠르게 답할 수 있는 자료입니다.',
+    'res.fRadioTvT': '라디오·TV만 사용',
+    'res.fRadioTvB': '라디오·TV 방송 속 음악도 재생 방식에 따라 공연으로 볼 수 있습니다. 각 PRO에 입장을 서면으로 설명해 달라고 요청하세요.',
+    'res.fMultiT': '여러 매장 운영',
+    'res.fMultiB': 'PRO는 매장별로 관리합니다. 한 주소의 라이선스가 다른 주소를 커버하지 않습니다. 모든 주소를 등록하고 각 PRO에 다매장 조건을 문의하세요.',
+    'res.fVenueT': 'PRO 연락이 잦은 업종',
+    'res.fVenueB': '바·라이브 공연장·노래방·스포츠 바는 4개 PRO가 가장 자주 연락하는 업종입니다.',
+    'res.fGymT': '헬스장·피트니스',
+    'res.fGymB': '회원과 수업을 위해 트는 음악은 공연입니다. PRO들이 피트니스 스튜디오 라이선스를 적극적으로 판매합니다.',
+    'res.fRestT': '레스토랑·카페',
+    'res.fRestB': '음악이나 TV가 있는 식당·카페는 ASCAP·BMI가 정기적으로 연락합니다. 음악 재생 방식을 정리해 두세요.',
+    'res.fNoMusicT': '음악 사용 없음',
+    'res.fNoMusicB': '음악·라이브 공연·TV 소리가 없다면 현재는 PRO 라이선스가 필요해 보이지 않습니다. 바뀌면 다시 진단하세요.',
+    'res.fNoneT': '별도 위험 신호 없음',
+    'res.fNoneB': 'PRO 담당자가 연락할 때를 대비해 음악 사용 내역을 기록해 두세요.',
+    'res.ctaRegister': '라이선스 원장으로 이동',
+    'res.ctaAddLoc': '이 매장을 원장에 추가',
+    'res.resultFooter': '참고용 정보 도구이며 법률 자문이 아닙니다. 적용 여부는 각 PRO에 직접 확인하세요.',
+
+    'reg.title': '라이선스 원장',
+    'reg.sub': '모든 매장 × 모든 PRO(ASCAP·BMI·SESAC·GMR)를 한 매트릭스로 관리합니다. 행을 누르면 수정할 수 있습니다.',
+    'reg.addLoc': '매장 추가',
+    'reg.clearDemo': '데모 삭제 / 새로 시작',
+    'reg.demoCleared': '데모 데이터를 지웠습니다. 이제 원장은 내 기록만 남습니다.',
+    'reg.demoNote': '원장 모습을 보여드리기 위한 샘플 기록입니다. 언제든 수정하거나 데모를 삭제할 수 있습니다.',
+    'reg.emptyTitle': '아직 매장이 없습니다',
+    'reg.emptyBody': '첫 매장을 추가해 4개 PRO 라이선스와 갱신일을 기록해 보세요.',
+    'reg.alertsTitle': '갱신 알림',
+    'reg.alertsWindow': '90일 이내',
+    'reg.noAlerts': '90일 안에 돌아오는 갱신이 없습니다.',
+    'reg.renewsOn': '{date} 갱신',
+    'reg.renewsOnFee': '{date} 갱신 · {fee}',
+    'reg.footActive': '4개 중 {n}개 유효',
+    'reg.footNext': '다음 갱신 {date}',
+    'reg.footNextDays': '다음 갱신 {date} ({days})',
+    'reg.footNoNext': '예정된 갱신 없음',
+    'reg.footAnnual': '연간 {amount}',
+    'reg.previewNote': '베타 미리보기: Pro 출시 전까지 다매장을 무료로 써볼 수 있습니다.',
+    'reg.pricingTitle': '요금제',
+    'reg.planFreeName': '무료',
+    'reg.planFreePrice': '$0',
+    'reg.planFreeDesc': '매장 1곳 · 갱신 알림 · 커버리지 증명서 출력',
+    'reg.planProName': '프로',
+    'reg.planProSoon': '출시 예정',
+    'reg.planProPrice': '$19',
+    'reg.planProPer': '/월',
+    'reg.planProDesc': '매장 무제한 · 이메일 알림 · 수수료 이력',
+    'reg.planNote': '아직 결제 기능은 없습니다. Pro를 준비하는 동안 이 미리보기의 모든 기능을 무료로 쓸 수 있습니다.',
+
+    'col.pro': '단체',
+    'col.status': '상태',
+    'col.license': '라이선스·계정 번호',
+    'col.fee': '연 수수료',
+    'col.renewal': '갱신일',
+    'col.notes': '담당자·메모',
+
+    'status.active': '유효',
+    'status.pending': '신청 중',
+    'status.renewal_soon': '갱신 임박',
+    'status.expired': '만료',
+    'status.not_needed': '불필요',
+    'status.unknown': '미확인',
+
+    'days.in': 'D-{d}',
+    'days.today': '오늘',
+    'days.overdue': '{d}일 지남',
+
+    'btn.edit': '수정',
+    'btn.delete': '삭제',
+    'btn.save': '저장',
+    'btn.cancel': '취소',
+    'btn.close': '닫기',
+    'btn.editLoc': '매장 수정',
+    'btn.delLoc': '매장 삭제',
+    'btn.editPro': '라이선스 수정',
+    'btn.clear': '지우기',
+
+    'locForm.addTitle': '매장 추가',
+    'locForm.editTitle': '매장 수정',
+    'locForm.name': '매장 이름',
+    'locForm.namePh': '예: The Copper Tap',
+    'locForm.addr': '주소·도시',
+    'locForm.addrPh': '예: 1420 W Main St, Austin, TX',
+    'locForm.type': '업종',
+    'locForm.cap': '수용인원·면적 (선택)',
+    'locForm.capPh': '예: 140석 · 2,800 sq ft',
+    'locForm.save': '매장 저장',
+    'locForm.nameRequired': '매장 이름을 입력하세요.',
+    'locForm.delTitle': '이 매장을 삭제할까요?',
+    'locForm.delBody': '“{name}”과 PRO 4개 항목이 이 기기에서 삭제됩니다. 되돌릴 수 없습니다.',
+    'locForm.delBtn': '매장 삭제',
+
+    'proForm.status': '상태',
+    'proForm.license': '라이선스·계정 번호',
+    'proForm.licensePh': '예: ASCAP-48210-7',
+    'proForm.fee': '연 수수료 (USD)',
+    'proForm.feePh': '예: 1180',
+    'proForm.renewal': '갱신일',
+    'proForm.notes': '담당자·메모',
+    'proForm.notesPh': '담당자 이름, 전화번호, 청구서 번호, 산정 근거…',
+
+    'toast.saved': '저장됨',
+    'toast.deleted': '삭제됨',
+    'toast.exported': '백업 파일을 내려받았습니다.',
+    'toast.imported': '매장 {n}곳을 복원했습니다.',
+    'toast.importedInvalid': 'PROof 백업 파일이 아닙니다.',
+    'toast.icsDone': '캘린더 파일을 내려받았습니다. 열어서 알림을 추가하세요.',
+
+    'cov.title': '커버리지 증명서',
+    'cov.sub': '라이선스 번호와 갱신일을 한 장으로 정리합니다. 인쇄하거나 PDF로 저장해 두었다가 PRO 담당자 연락 시 바로 보여주세요.',
+    'cov.scope': '대상',
+    'cov.scopeAll': '전체 매장 ({n})',
+    'cov.business': '법인·그룹 이름 (선택)',
+    'cov.businessPh': '예: Copper Hospitality Group',
+    'cov.print': '인쇄 / PDF 저장',
+    'cov.copy': '텍스트 요약 복사',
+    'cov.tip': '팁: 인쇄 창에서 “PDF로 저장”을 고르고 배경 그래픽을 켜 두세요. 앱에서 인쇄가 막혀 있다면 “텍스트 요약 복사”를 이용하세요.',
+    'cov.swipe': '옆으로 밀면 전체 페이지를 볼 수 있습니다. 인쇄하면 레터 용지에 맞게 출력됩니다.',
+    'cov.copied': '텍스트 요약을 복사했습니다.',
+    'cov.copyFail': '자동 복사가 안 됐습니다. 아래 텍스트를 직접 복사하세요.',
+    'cov.sheetTitle': '커버리지 증명 요약',
+    'cov.sheetSub': '보유 음악 공연 라이선스 기록 요약',
+    'cov.prepared': '작성 {when}',
+    'cov.statActive': '유효 라이선스',
+    'cov.statPros': '확보 PRO',
+    'cov.statNext': '다음 갱신',
+    'cov.matrix': '커버리지 매트릭스',
+    'cov.colLoc': '매장',
+    'cov.noLoc': '등록된 매장이 없습니다.',
+    'cov.footerStrong': '로컬에서 작성된 문서 — 공식 PRO 증명서가 아닙니다.',
+    'cov.footerBody': '운영자가 이 기기에 입력한 기록으로 생성된 문서입니다. ASCAP·BMI·SESAC·GMR의 공식 문서가 아닙니다. 최신 적용 여부는 각 단체에 직접 확인하세요. 참고용 기록이며 법률 자문이 아닙니다.',
+    'cov.sigBy': '기록 관리자',
+    'cov.sigReviewed': '최종 확인일',
+
+    'fees.title': '수수료 원장 · 갱신 캘린더',
+    'fees.sub': '연간 지출을 PRO별·매장별로 보고, 갱신 알림이 담긴 캘린더 파일을 내려받습니다.',
+    'fees.total': '연간 라이선스 총지출',
+    'fees.perYear': 'USD / 년',
+    'fees.perMo': '월 약 {amount}',
+    'fees.activeLine': '{m}개 매장 · 유효 라이선스 {n}건',
+    'fees.activeLineOne': '1개 매장 · 유효 라이선스 {n}건',
+    'fees.pendingLine': '신청 중: {amount}',
+    'fees.byPro': 'PRO별',
+    'fees.byLoc': '매장별',
+    'fees.barSub': '유효 라이선스 {n}건',
+    'fees.upcoming': '다가오는 갱신',
+    'fees.noUpcoming': '유효 라이선스에 입력된 갱신일이 아직 없습니다.',
+    'fees.noneActive': '아직 유효한 라이선스가 없습니다. 원장에서 라이선스를 ‘유효’로 표시하면 합계가 표시됩니다.',
+    'fees.icsTitle': '갱신 캘린더 (.ics)',
+    'fees.icsNote': '갱신 일정 {n}건 · 90/60/30/7일 전 알림 포함 — Apple 캘린더, Google 캘린더, Outlook에서 열립니다.',
+    'fees.icsDisabled': '갱신일이 있는 유효 라이선스를 추가하면 알림을 내보낼 수 있습니다.',
+    'fees.icsBtn': '갱신 알림 내보내기 (.ics)',
+    'fees.icsExtra': '유효·갱신 임박 라이선스가 포함됩니다.',
+
+    'foot.dataTitle': '데이터는 이 기기에만 저장됩니다',
+    'foot.dataBody': '모든 내용은 브라우저 localStorage에만 저장됩니다. 계정도 서버도 없고, 어디로도 전송되지 않습니다.',
+    'foot.export': 'JSON 백업 내보내기',
+    'foot.import': 'JSON 복원 가져오기',
+    'foot.disclaimer': 'PROof는 기록·알림 도구입니다. 법률 자문이 아니며 라이선스 체결·협상·해석을 대신하지 않습니다. 요건과 요금은 ASCAP·BMI·SESAC·GMR이 정하며, 적용 여부는 각 PRO에 직접 확인하세요.',
+    'foot.version': 'PROof — 공연음악 라이선스 원장 · v1.0 미리보기',
+
+    'imp.title': '현재 데이터를 바꿀까요?',
+    'imp.body': '이 백업에는 매장 {n}곳이 있습니다. 이 기기에 저장된 매장 {m}곳이 이 내용으로 바뀝니다.',
+    'imp.btn': '가져오기',
+
+    'fb.title': '피드백 보내기',
+    'fb.sub': '버그, 필요한 기능, 가격 의견이 있다면 알려주세요. 다음 버전에 바로 반영합니다.',
+    'fb.cat': '분류',
+    'fb.catBug': '버그',
+    'fb.catIdea': '기능 제안',
+    'fb.catPricing': '가격',
+    'fb.catCopy': '문구·오타',
+    'fb.catOther': '기타',
+    'fb.msg': '내용',
+    'fb.msgPh': '어떤 일이 있었는지, 무엇이 필요했는지, 얼마면 쓸 것 같은지…',
+    'fb.copy': '피드백 복사',
+    'fb.send': '피드백 보내기',
+    'fb.empty': '먼저 내용을 입력하세요.',
+    'fb.copied': '복사했습니다. 이메일이나 메시지에 붙여넣어 보내주세요.',
+    'fb.copyFail': '자동 복사가 안 됐습니다. 내용을 선택해 두었으니 Ctrl/Cmd+C로 복사하세요.',
+    'fb.sent': '감사합니다. 피드백을 보냈습니다.',
+    'fb.sendFail': '전송하지 못해 내용을 클립보드에 복사했습니다.',
+    'fb.hint': '계정이나 이메일은 필요 없습니다. 내용을 클립보드에 복사해 주니 편한 방법으로 보내주세요.',
+    'fb.hintSend': '개인정보 없이 메시지만 전송됩니다.'
+  }
+};
+
+function t(key, vars) {
+  const dict = I18N[state.lang] || I18N.en;
+  let s = dict[key];
+  if (s === undefined) s = I18N.en[key];
+  if (s === undefined) return key;
+  if (vars) {
+    for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+  }
+  return s;
+}
+
+/* ============================== Helpers ============================== */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function icon(name, extra) {
+  return '<svg class="ic ' + (extra || '') + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
+}
+function uid(prefix) {
+  return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+function todayStart() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+function toISO(dt) {
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+}
+function addDaysISO(n) {
+  const dt = todayStart();
+  dt.setDate(dt.getDate() + n);
+  return toISO(dt);
+}
+function parseISODate(s) {
+  if (!s || typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const parts = s.split('-').map(Number);
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (isNaN(dt.getTime()) || dt.getMonth() !== parts[1] - 1) return null;
+  return dt;
+}
+function daysUntil(s) {
+  const dt = parseISODate(s);
+  if (!dt) return null;
+  return Math.round((dt.getTime() - todayStart().getTime()) / DAY);
+}
+function fmtDate(s, opts) {
+  const dt = parseISODate(s);
+  if (!dt) return '—';
+  const loc = state.lang === 'ko' ? 'ko-KR' : 'en-US';
+  return dt.toLocaleDateString(loc, opts || { year: 'numeric', month: 'short', day: 'numeric' });
+}
+function fmtMoney(n) {
+  return '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+}
+function num(v) {
+  const n = Number(v);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function renewTier(days) {
+  if (days === null || days === undefined) return null;
+  if (days <= 7) return 7;
+  if (days <= 30) return 30;
+  if (days <= 60) return 60;
+  if (days <= 90) return 90;
+  return null;
+}
+function dayLabel(d) {
+  if (d === null || d === undefined) return '';
+  if (d === 0) return t('days.today');
+  if (d < 0) return t('days.overdue', { d: -d });
+  return t('days.in', { d: d });
+}
+function venueLabel(vt) {
+  return t('venue.' + (VENUE_TYPES.indexOf(vt) >= 0 ? vt : 'cafe_retail'));
+}
+function emptyChecker() {
+  return { venue: '', live: '', tv: '', streaming: '', locations: '' };
+}
+function blankPro() {
+  return { status: 'unknown', license: '', fee: 0, renewal: '', notes: '' };
+}
+
+/* ============================== State ============================== */
+let state = null;
+let currentTab = 'checker';
+let proModalStatus = 'unknown';
+let fbCat = 'bug';
+let pendingImport = null;
+let lastFocused = null;
+let toastTimer = null;
+
+function normalizeEntry(raw) {
+  const e = raw && typeof raw === 'object' ? raw : {};
+  const feeNum = Number(e.fee);
+  return {
+    status: STATUSES.indexOf(e.status) >= 0 ? e.status : 'unknown',
+    license: typeof e.license === 'string' ? e.license.slice(0, 60) : '',
+    fee: isFinite(feeNum) && feeNum >= 0 ? Math.round(feeNum * 100) / 100 : 0,
+    renewal: parseISODate(e.renewal) ? e.renewal : '',
+    notes: typeof e.notes === 'string' ? e.notes.slice(0, 400) : ''
+  };
+}
+function normalizeLocation(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || !raw.name.trim()) return null;
+  const pro = {};
+  for (const p of PROS) pro[p] = normalizeEntry(raw.pro ? raw.pro[p] : null);
+  const rawId = typeof raw.id === 'string' ? raw.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+  return {
+    id: rawId || uid('loc'),
+    demo: !!raw.demo,
+    name: raw.name.trim().slice(0, 80),
+    address: typeof raw.address === 'string' ? raw.address.slice(0, 140) : '',
+    venueType: VENUE_TYPES.indexOf(raw.venueType) >= 0 ? raw.venueType : 'cafe_retail',
+    capacity: typeof raw.capacity === 'string' ? raw.capacity.slice(0, 60) : '',
+    pro: pro
+  };
+}
+function normalizeChecker(raw) {
+  const out = emptyChecker();
+  if (raw && typeof raw === 'object') {
+    const allowed = {
+      venue: VENUE_TYPES,
+      live: ['yes', 'occasional', 'no'],
+      tv: ['yes', 'occasional', 'no'],
+      streaming: ['commercial', 'personal', 'radio_tv', 'none'],
+      locations: ['one', 'few', 'many', 'many20']
+    };
+    for (const k of CHECK_KEYS) {
+      if (typeof raw[k] === 'string' && allowed[k].indexOf(raw[k]) >= 0) out[k] = raw[k];
+    }
+  }
+  return out;
+}
+function migrate(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const locations = [];
+  if (Array.isArray(raw.locations)) {
+    for (const item of raw.locations) {
+      const loc = normalizeLocation(item);
+      if (loc) locations.push(loc);
+    }
+  }
+  const lang = raw.lang === 'ko' ? 'ko' : 'en';
+  const scope = typeof raw.coverageScope === 'string' ? raw.coverageScope : 'all';
+  return {
+    version: 1,
+    lang: lang,
+    businessName: typeof raw.businessName === 'string' ? raw.businessName.slice(0, 80) : '',
+    coverageScope: scope,
+    checker: normalizeChecker(raw.checker),
+    locations: locations,
+    updatedAt: raw.updatedAt || new Date().toISOString()
+  };
+}
+function seedState() {
+  return {
+    version: 1,
+    lang: 'en',
+    businessName: '',
+    coverageScope: 'all',
+    checker: emptyChecker(),
+    locations: [{
+      id: 'loc_demo_copper_tap',
+      demo: true,
+      name: 'The Copper Tap',
+      address: '1420 W Main St, Austin, TX 78701',
+      venueType: 'bar',
+      capacity: '140 seats · 2,800 sq ft',
+      pro: {
+        ASCAP: {
+          status: 'active', license: 'ASCAP-482107', fee: 1180, renewal: addDaysISO(58),
+          notes: 'Rep: M. Alvarez · (800) 555-0142 · annual blanket license, 140 seats'
+        },
+        BMI: {
+          status: 'active', license: 'BMI-2094318', fee: 1040, renewal: addDaysISO(21),
+          notes: 'Rep: J. Park · invoice by mail · confirm renewal quote'
+        },
+        SESAC: {
+          status: 'pending', license: '', fee: 420, renewal: addDaysISO(84),
+          notes: 'Application submitted — awaiting license # (received Dec 2, 2026)'
+        },
+        GMR: {
+          status: 'unknown', license: '', fee: 0, renewal: '',
+          notes: 'No contact yet — confirm whether GMR represents publishers you play'
+        }
+      }
+    }],
+    updatedAt: new Date().toISOString()
+  };
+}
+function persist() {
+  state.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return migrate(JSON.parse(raw));
+  } catch (e) { return null; }
+}
+
+/* ============================== Alerts / aggregates ============================== */
+function collectAlerts() {
+  const out = [];
+  for (const loc of state.locations) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (!e || ALERT_STATUSES.indexOf(e.status) < 0) continue;
+      const days = daysUntil(e.renewal);
+      if (days === null || days > 90) continue;
+      out.push({ loc: loc, pro: p, e: e, days: days, tier: renewTier(days) });
+    }
+  }
+  out.sort(function (a, b) { return a.days - b.days; });
+  return out;
+}
+function nextRenewalFor(locs) {
+  let next = null;
+  for (const loc of locs) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (!e || ALERT_STATUSES.indexOf(e.status) < 0) continue;
+      const dt = parseISODate(e.renewal);
+      if (!dt) continue;
+      const days = daysUntil(e.renewal);
+      if (days === null) continue;
+      if (!next || days < next.days) next = { loc: loc, pro: p, e: e, days: days, date: e.renewal };
+    }
+  }
+  return next;
+}
+function activeEntries() {
+  const out = [];
+  for (const loc of state.locations) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (e && (e.status === 'active' || e.status === 'renewal_soon')) out.push({ loc: loc, pro: p, e: e });
+    }
+  }
+  return out;
+}
+function icsEvents() {
+  return activeEntries().filter(function (x) { return !!parseISODate(x.e.renewal); });
+}
+
+/* ============================== Static i18n ============================== */
+function applyStaticI18n() {
+  document.documentElement.lang = state.lang;
+  document.title = t('meta.title');
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    const on = b.dataset.lang === state.lang;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+/* ============================== Tab 1: Checker ============================== */
+function countAnswered() {
+  return CHECK_KEYS.filter(function (k) { return !!state.checker[k]; }).length;
+}
+function computeCheck(a) {
+  const flags = [];
+  const hasLive = a.live === 'yes' || a.live === 'occasional';
+  const hasTv = a.tv === 'yes' || a.tv === 'occasional';
+  const st = a.streaming;
+  const noMusic = st === 'none' && !hasLive && a.tv === 'no';
+  let mode = 'all';
+  if (noMusic) mode = 'none';
+  else if (st === 'commercial' && !hasLive && a.tv !== 'yes') mode = 'commercial';
+
+  if (st === 'personal') flags.push({ tone: 'high', title: 'fPersonalT', body: 'fPersonalB' });
+  if (a.live === 'yes') flags.push({ tone: 'high', title: 'fLiveYesT', body: 'fLiveYesB' });
+  else if (a.live === 'occasional') flags.push({ tone: 'med', title: 'fLiveOccT', body: 'fLiveOccB' });
+  if (hasTv) flags.push({ tone: 'med', title: 'fTvT', body: 'fTvB' });
+  if (st === 'commercial') flags.push({ tone: 'good', title: 'fCommercialT', body: 'fCommercialB' });
+  if (st === 'radio_tv') flags.push({ tone: 'med', title: 'fRadioTvT', body: 'fRadioTvB' });
+  if (a.locations && a.locations !== 'one') flags.push({ tone: 'med', title: 'fMultiT', body: 'fMultiB' });
+  if (['bar', 'live_music', 'dj_karaoke', 'sports_bar'].indexOf(a.venue) >= 0) flags.push({ tone: 'med', title: 'fVenueT', body: 'fVenueB' });
+  else if (a.venue === 'gym') flags.push({ tone: 'med', title: 'fGymT', body: 'fGymB' });
+  else if (a.venue === 'restaurant') flags.push({ tone: 'low', title: 'fRestT', body: 'fRestB' });
+  if (noMusic) flags.push({ tone: 'good', title: 'fNoMusicT', body: 'fNoMusicB' });
+
+  const rank = { high: 0, med: 1, low: 2, good: 3 };
+  flags.sort(function (x, y) { return rank[x.tone] - rank[y.tone]; });
+  const highCount = flags.filter(function (f) { return f.tone === 'high'; }).length;
+  const medCount = flags.filter(function (f) { return f.tone === 'med'; }).length;
+  const priority = highCount ? 'high' : (medCount ? 'med' : 'low');
+  return { mode: mode, flags: flags, highCount: highCount, medCount: medCount, priority: priority };
+}
+function renderChecker() {
+  const root = document.getElementById('checkerRoot');
+  if (!root) return;
+  const a = state.checker;
+  function q(key, titleKey, opts) {
+    const chips = opts.map(function (o) {
+      const val = o[0], k = o[1];
+      const on = a[key] === val;
+      return '<button type="button" class="chip opt' + (on ? ' active' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="answer" data-q="' + key + '" data-val="' + val + '">' + esc(t(k)) + '</button>';
+    }).join('');
+    return '<div class="q" data-q="' + key + '"><h3 class="q-title">' + esc(t(titleKey)) + '</h3>' +
+      '<div class="chips" role="radiogroup" aria-label="' + esc(t(titleKey)) + '">' + chips + '</div></div>';
+  }
+  const answered = countAnswered();
+  root.innerHTML =
+    '<div class="panel-bar"><div class="panel-head"><h2>' + esc(t('chk.title')) + '</h2><p>' + esc(t('chk.sub')) + '</p></div></div>' +
+    '<div class="notice">' + icon('alert') + '<p><b>' + esc(t('chk.discBold')) + '</b> ' + esc(t('chk.discRest')) + '</p></div>' +
+    '<section class="card quiz-card">' +
+      '<div class="quiz-top">' +
+        '<div class="progress" aria-hidden="true"><div class="progress-fill" style="width:' + (answered * 20) + '%"></div></div>' +
+        '<div class="quiz-meta"><span id="chkProgress">' + esc(t('chk.progress', { n: answered })) + '</span>' +
+        '<button type="button" class="link-btn" data-act="reset-checker">' + esc(t('chk.reset')) + '</button></div>' +
+      '</div>' +
+      q('venue', 'chk.q1', VENUE_TYPES.map(function (v) { return [v, 'venue.' + v]; })) +
+      q('live', 'chk.q2', [['yes', 'q2opt.yes'], ['occasional', 'q2opt.occasional'], ['no', 'q2opt.no']]) +
+      q('tv', 'chk.q3', [['yes', 'q3opt.yes'], ['occasional', 'q3opt.occasional'], ['no', 'q3opt.no']]) +
+      q('streaming', 'chk.q4', [['commercial', 'stream.commercial'], ['personal', 'stream.personal'], ['radio_tv', 'stream.radio_tv'], ['none', 'stream.none']]) +
+      q('locations', 'chk.q5', [['one', 'locs.one'], ['few', 'locs.few'], ['many', 'locs.many'], ['many20', 'locs.many20']]) +
+    '</section>' +
+    '<div id="checkerResult"></div>';
+  renderCheckerResult();
+}
+function renderCheckerResult() {
+  const box = document.getElementById('checkerResult');
+  if (!box) return;
+  const n = countAnswered();
+  const prog = document.getElementById('chkProgress');
+  if (prog) prog.textContent = t('chk.progress', { n: n });
+  const fill = document.querySelector('.progress-fill');
+  if (fill) fill.style.width = (n * 20) + '%';
+  if (n < 5) {
+    box.innerHTML = '<p class="waiting">' + esc(t('chk.waiting')) + '</p>';
+    return;
+  }
+  const r = computeCheck(state.checker);
+  const headKey = r.mode === 'none' ? 'res.headNone' : (r.mode === 'commercial' ? 'res.headCommercial' : 'res.headAll');
+  const counts = [];
+  if (r.highCount) counts.push(t('res.highCount', { n: r.highCount }));
+  if (r.medCount) counts.push(t('res.medCount', { n: r.medCount }));
+  const priKey = r.priority === 'high' ? 'res.priHigh' : (r.priority === 'med' ? 'res.priMed' : 'res.priLow');
+  const proNames = { ASCAP: 'res.proAscap', BMI: 'res.proBmi', SESAC: 'res.proSesac', GMR: 'res.proGmr' };
+  const toneKey = { high: 'res.toneHigh', med: 'res.toneMed', low: 'res.toneLow', good: 'res.toneGood' };
+
+  const prosBlock = r.mode !== 'none'
+    ? '<div class="res-block"><div class="block-label">' + esc(t('res.prosTitle')) + '</div>' +
+      '<p class="block-note">' + esc(t(r.mode === 'commercial' ? 'res.prosNoteCommercial' : 'res.prosNoteAll')) + '</p>' +
+      '<div class="pro-grid">' + PROS.map(function (p) {
+        return '<div class="pro-card"><b>' + p + '</b><span>' + esc(t(proNames[p])) + '</span></div>';
+      }).join('') + '</div></div>'
+    : '<div class="res-block"><p class="block-note">' + esc(t('res.prosNoteNone')) + '</p></div>';
+
+  const flagsHtml = r.flags.map(function (f) {
+    return '<li class="flag tone-' + f.tone + '"><span class="flag-tone">' + esc(t(toneKey[f.tone])) + '</span>' +
+      '<div><b>' + esc(t('res.' + f.title)) + '</b><p>' + esc(t('res.' + f.body)) + '</p></div></li>';
+  }).join('');
+
+  box.innerHTML =
+    '<section class="card result-card">' +
+      '<div class="result-top">' +
+        '<div class="result-line"><span class="pribadge pri-' + r.priority + '">' + esc(t(priKey)) + '</span>' +
+        (counts.length ? '<span class="result-counts">' + esc(counts.join(' · ')) + '</span>' : '') + '</div>' +
+        '<h3 class="result-headline">' + esc(t(headKey)) + '</h3>' +
+      '</div>' +
+      prosBlock +
+      '<div class="res-block"><div class="block-label">' + esc(t('res.flagsTitle')) + '</div>' +
+      '<ul class="flags">' + flagsHtml + '</ul></div>' +
+      '<div class="res-cta">' +
+        '<button type="button" class="btn primary" data-act="goto-register">' + esc(t('res.ctaRegister')) + ' ' + icon('arrow-right') + '</button>' +
+        '<button type="button" class="btn" data-act="add-loc-from-check">' + icon('plus') + ' ' + esc(t('res.ctaAddLoc')) + '</button>' +
+      '</div>' +
+      '<p class="res-foot">' + esc(t('res.resultFooter')) + '</p>' +
+    '</section>';
+}
+
+/* ============================== Tab 2: Register ============================== */
+function statusBadge(status) {
+  const s = STATUSES.indexOf(status) >= 0 ? status : 'unknown';
+  return '<span class="status s-' + s + '"><i></i>' + esc(t('status.' + s)) + '</span>';
+}
+function renderProRow(loc, pro) {
+  const e = loc.pro[pro];
+  const days = daysUntil(e.renewal);
+  const tier = renewTier(days);
+  const showBadge = tier && ALERT_STATUSES.indexOf(e.status) >= 0;
+  const renewalCell = e.renewal
+    ? '<span class="renew-date">' + esc(fmtDate(e.renewal)) + '</span>' + (showBadge ? '<span class="daybadge t' + tier + '">' + esc(dayLabel(days)) + '</span>' : '')
+    : '<span class="dash">—</span>';
+  const feeVal = num(e.fee) ? fmtMoney(e.fee) : '<span class="dash">—</span>';
+  return '<div class="pro-row" role="button" tabindex="0" data-act="edit-pro" data-loc="' + esc(loc.id) + '" data-pro="' + pro + '" aria-label="' + esc(t('btn.editPro') + ' ' + pro + ' — ' + loc.name) + '">' +
+    '<span class="pro-name">' + pro + '</span>' +
+    '<span class="pro-status">' + statusBadge(e.status) + '</span>' +
+    '<span class="pro-license" data-label="' + esc(t('col.license')) + '">' + (e.license ? '<span class="mono">' + esc(e.license) + '</span>' : '<span class="dash">—</span>') + '</span>' +
+    '<span class="pro-fee" data-label="' + esc(t('col.fee')) + '">' + feeVal + '</span>' +
+    '<span class="pro-renewal" data-label="' + esc(t('col.renewal')) + '">' + renewalCell + '</span>' +
+    '<span class="pro-notes" data-label="' + esc(t('col.notes')) + '">' + (e.notes ? esc(e.notes) : '') + '</span>' +
+    '<button type="button" class="icon-btn pro-edit" data-act="edit-pro" data-loc="' + esc(loc.id) + '" data-pro="' + pro + '" aria-label="' + esc(t('btn.editPro') + ' ' + pro) + '">' + icon('chevron-right') + '</button>' +
+    '</div>';
+}
+function renderLocationCard(loc) {
+  const metaParts = [venueLabel(loc.venueType), loc.address, loc.capacity].filter(Boolean).map(function (x) { return esc(x); });
+  const rows = PROS.map(function (p) { return renderProRow(loc, p); }).join('');
+  let activeCount = 0, annual = 0;
+  for (const p of PROS) {
+    const e = loc.pro[p];
+    if (e.status === 'active' || e.status === 'renewal_soon') { activeCount++; annual += num(e.fee); }
+  }
+  const next = nextRenewalFor([loc]);
+  const nextStr = next ? t('reg.footNextDays', { date: fmtDate(next.date), days: dayLabel(next.days) }) : t('reg.footNoNext');
+  return '<article class="card loc-card" data-id="' + esc(loc.id) + '">' +
+    '<header class="loc-head">' +
+      '<div class="loc-title">' +
+        '<h3>' + esc(loc.name) + (loc.demo ? ' <span class="demo-tag">[DEMO]</span>' : '') + '</h3>' +
+        '<p class="loc-meta">' + metaParts.join('<span class="sep">·</span>') + '</p>' +
+      '</div>' +
+      '<div class="loc-actions">' +
+        '<button type="button" class="icon-btn" data-act="edit-loc" data-id="' + esc(loc.id) + '" aria-label="' + esc(t('btn.editLoc')) + '">' + icon('pencil') + '</button>' +
+        '<button type="button" class="icon-btn danger" data-act="del-loc" data-id="' + esc(loc.id) + '" aria-label="' + esc(t('btn.delLoc')) + '">' + icon('trash') + '</button>' +
+      '</div>' +
+    '</header>' +
+    (loc.demo ? '<p class="demo-note">' + esc(t('reg.demoNote')) + '</p>' : '') +
+    '<div class="matrix">' +
+      '<div class="matrix-head" aria-hidden="true">' +
+        '<span>' + esc(t('col.pro')) + '</span><span>' + esc(t('col.status')) + '</span><span>' + esc(t('col.license')) + '</span>' +
+        '<span class="num">' + esc(t('col.fee')) + '</span><span>' + esc(t('col.renewal')) + '</span><span>' + esc(t('col.notes')) + '</span><span></span>' +
+      '</div>' +
+      rows +
+    '</div>' +
+    '<footer class="loc-foot">' +
+      '<span>' + esc(t('reg.footActive', { n: activeCount })) + '</span>' +
+      '<span>' + esc(nextStr) + '</span>' +
+      '<span>' + esc(t('reg.footAnnual', { amount: fmtMoney(annual) })) + '</span>' +
+    '</footer>' +
+  '</article>';
+}
+function renderRegister() {
+  const root = document.getElementById('registerRoot');
+  if (!root) return;
+  const locs = state.locations;
+  const hasDemo = locs.some(function (l) { return l.demo; });
+  const alerts = collectAlerts();
+  let html = '';
+
+  html += '<div class="panel-bar"><div class="panel-head"><h2>' + esc(t('reg.title')) + '</h2><p>' + esc(t('reg.sub')) + '</p></div>' +
+    '<div class="toolbar">' +
+      (hasDemo ? '<button type="button" class="btn" data-act="clear-demo">' + icon('refresh') + esc(t('reg.clearDemo')) + '</button>' : '') +
+      '<button type="button" class="btn primary" data-act="add-loc">' + icon('plus') + esc(t('reg.addLoc')) + '</button>' +
+    '</div></div>';
+
+  if (alerts.length) {
+    html += '<section class="alerts-box" aria-live="polite"><div class="alerts-head"><h3>' + esc(t('reg.alertsTitle')) + '</h3><span class="quiet">' + esc(t('reg.alertsWindow')) + '</span></div>' +
+      '<ul class="alerts-list">' + alerts.map(function (a) {
+        const feeTxt = num(a.e.fee) ? t('reg.renewsOnFee', { date: fmtDate(a.e.renewal), fee: fmtMoney(a.e.fee) }) : t('reg.renewsOn', { date: fmtDate(a.e.renewal) });
+        return '<li class="alert t' + a.tier + '" role="button" tabindex="0" data-act="edit-pro" data-loc="' + esc(a.loc.id) + '" data-pro="' + a.pro + '">' +
+          '<span class="alert-days">' + esc(dayLabel(a.days)) + '</span>' +
+          '<span class="alert-body"><b>' + a.pro + ' · ' + esc(a.loc.name) + (a.loc.demo ? ' [DEMO]' : '') + '</b><span>' + esc(feeTxt) + '</span></span>' +
+          icon('chevron-right') + '</li>';
+      }).join('') + '</ul></section>';
+  } else if (locs.length) {
+    html += '<section class="alerts-box" aria-live="polite"><div class="alerts-ok">' + icon('check-circle') + '<span>' + esc(t('reg.noAlerts')) + '</span></div></section>';
+  }
+
+  if (!locs.length) {
+    html += '<section class="card empty-card"><h3>' + esc(t('reg.emptyTitle')) + '</h3><p>' + esc(t('reg.emptyBody')) + '</p>' +
+      '<button type="button" class="btn primary" data-act="add-loc">' + icon('plus') + esc(t('reg.addLoc')) + '</button></section>';
+  } else {
+    html += locs.map(renderLocationCard).join('');
+    if (locs.length > 1) html += '<p class="pricing-note">' + esc(t('reg.previewNote')) + '</p>';
+  }
+
+  html += '<section class="pricing-wrap"><h3 class="pricing-title">' + esc(t('reg.pricingTitle')) + '</h3>' +
+    '<div class="pricing">' +
+      '<div class="plan"><div class="plan-top"><span class="plan-name">' + esc(t('reg.planFreeName')) + '</span><span class="plan-price">' + esc(t('reg.planFreePrice')) + '</span></div>' +
+      '<p>' + esc(t('reg.planFreeDesc')) + '</p></div>' +
+      '<div class="plan"><div class="plan-top"><span class="plan-name">' + esc(t('reg.planProName')) + ' <span class="soon">' + esc(t('reg.planProSoon')) + '</span></span>' +
+      '<span class="plan-price">' + esc(t('reg.planProPrice')) + '<span>' + esc(t('reg.planProPer')) + '</span></span></div>' +
+      '<p>' + esc(t('reg.planProDesc')) + '</p></div>' +
+    '</div>' +
+    '<p class="pricing-note">' + esc(t('reg.planNote')) + '</p></section>';
+
+  root.innerHTML = html;
+}
+
+/* ============================== Tab 3: Coverage ============================== */
+function sheetSelection() {
+  const locs = state.locations;
+  const scope = state.coverageScope;
+  let selected = locs;
+  let label = t('cov.scopeAll', { n: locs.length });
+  if (scope !== 'all') {
+    const one = locs.find(function (l) { return l.id === scope; });
+    if (one) { selected = [one]; label = one.name + (one.demo ? ' [DEMO]' : ''); }
+  }
+  return { locs: selected, label: label };
+}
+function sheetWhen() {
+  const loc = state.lang === 'ko' ? 'ko-KR' : 'en-US';
+  return new Date().toLocaleString(loc, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function sheetStatus(status) {
+  const s = STATUSES.indexOf(status) >= 0 ? status : 'unknown';
+  return '<span class="sh-status st-' + s + '"><i></i>' + esc(t('status.' + s)) + '</span>';
+}
+function renderCoverageControls() {
+  const box = document.getElementById('coverageControls');
+  if (!box) return;
+  const locs = state.locations;
+  if (state.coverageScope !== 'all' && !locs.some(function (l) { return l.id === state.coverageScope; })) {
+    state.coverageScope = 'all';
+  }
+  const opts = '<option value="all"' + (state.coverageScope === 'all' ? ' selected' : '') + '>' + esc(t('cov.scopeAll', { n: locs.length })) + '</option>' +
+    locs.map(function (l) {
+      return '<option value="' + esc(l.id) + '"' + (state.coverageScope === l.id ? ' selected' : '') + '>' + esc(l.name + (l.demo ? ' [DEMO]' : '')) + '</option>';
+    }).join('');
+  box.innerHTML =
+    '<div class="panel-bar"><div class="panel-head"><h2>' + esc(t('cov.title')) + '</h2><p>' + esc(t('cov.sub')) + '</p></div></div>' +
+    '<div class="card cov-controls">' +
+      '<div class="cov-field"><label for="scopeSelect">' + esc(t('cov.scope')) + '</label>' +
+        '<div class="select-wrap"><select id="scopeSelect" class="input">' + opts + '</select>' + icon('chevron-down', 'select-ic') + '</div></div>' +
+      '<div class="cov-field"><label for="businessNameInput">' + esc(t('cov.business')) + '</label>' +
+        '<input id="businessNameInput" class="input" type="text" maxlength="80" autocomplete="off" value="' + esc(state.businessName) + '" placeholder="' + esc(t('cov.businessPh')) + '"></div>' +
+      '<div class="cov-actions">' +
+        '<button type="button" class="btn primary" data-act="print-coverage">' + icon('printer') + esc(t('cov.print')) + '</button>' +
+        '<button type="button" class="btn" data-act="copy-coverage">' + icon('copy') + esc(t('cov.copy')) + '</button>' +
+      '</div>' +
+      '<p class="cov-tip">' + esc(t('cov.tip')) + '</p>' +
+      '<p class="cov-tip cov-swipe">' + esc(t('cov.swipe')) + '</p>' +
+    '</div>';
+}
+function renderSheet() {
+  const sheet = document.getElementById('sheet');
+  if (!sheet) return;
+  const sel = sheetSelection();
+  const when = sheetWhen();
+  let activeCount = 0;
+  const covered = {};
+  let next = nextRenewalFor(sel.locs);
+  for (const loc of sel.locs) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (e && (e.status === 'active' || e.status === 'renewal_soon')) { activeCount++; covered[p] = true; }
+    }
+  }
+  const prosCovered = Object.keys(covered).length;
+  const nextStr = next ? fmtDate(next.date) + ' (' + dayLabel(next.days) + ')' : '—';
+
+  let body = '';
+  if (!sel.locs.length) {
+    body = '<div class="sh-empty">' + esc(t('cov.noLoc')) + '</div>';
+  } else {
+    if (sel.locs.length > 1) {
+      body += '<h2 class="sh-h2">' + esc(t('cov.matrix')) + '</h2>' +
+        '<table class="sh-table sh-matrix"><colgroup><col style="width:34%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"></colgroup>' +
+        '<thead><tr><th>' + esc(t('cov.colLoc')) + '</th>' + PROS.map(function (p) { return '<th>' + p + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        sel.locs.map(function (loc) {
+          return '<tr><td><b>' + esc(loc.name) + (loc.demo ? ' [DEMO]' : '') + '</b></td>' +
+            PROS.map(function (p) { return '<td>' + sheetStatus(loc.pro[p].status) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+    body += sel.locs.map(function (loc) {
+      const meta = [venueLabel(loc.venueType), loc.address, loc.capacity].filter(Boolean).map(function (x) { return esc(x); }).join(' · ');
+      const rows = PROS.map(function (p) {
+        const e = loc.pro[p];
+        return '<tr><td><b>' + p + '</b></td><td>' + sheetStatus(e.status) + '</td>' +
+          '<td>' + (e.license ? esc(e.license) : '—') + '</td>' +
+          '<td>' + (e.renewal ? esc(fmtDate(e.renewal)) : '—') + '</td>' +
+          '<td>' + (e.notes ? esc(e.notes) : '') + '</td></tr>';
+      }).join('');
+      return '<section class="sh-loc-block">' +
+        '<div class="sh-loc-head"><h2>' + esc(loc.name) + (loc.demo ? ' [DEMO]' : '') + '</h2><span>' + meta + '</span></div>' +
+        '<table class="sh-table"><colgroup><col style="width:10%"><col style="width:13%"><col style="width:21%"><col style="width:17%"><col style="width:39%"></colgroup>' +
+        '<thead><tr><th>' + esc(t('col.pro')) + '</th><th>' + esc(t('col.status')) + '</th><th>' + esc(t('col.license')) + '</th><th>' + esc(t('col.renewal')) + '</th><th>' + esc(t('col.notes')) + '</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></section>';
+    }).join('');
+  }
+
+  sheet.innerHTML =
+    '<div class="sh-top">' +
+      '<div class="sh-brand">' + esc(t('brand.name')) + '<span>' + esc(t('brand.tag')) + '</span></div>' +
+      '<div class="sh-when">' + esc(t('cov.prepared', { when: when })) + '</div>' +
+    '</div>' +
+    '<h1 class="sh-title">' + esc(t('cov.sheetTitle')) + '</h1>' +
+    '<p class="sh-sub">' + esc(t('cov.sheetSub')) + '</p>' +
+    '<div class="sh-venue">' +
+      (state.businessName ? '<div class="sh-biz">' + esc(state.businessName) + '</div>' : '') +
+      '<div class="sh-scope">' + esc(sel.label) + '</div>' +
+    '</div>' +
+    '<div class="sh-stats">' +
+      '<div class="sh-stat"><span class="sh-k">' + esc(t('cov.statActive')) + '</span><span class="sh-v">' + activeCount + '</span></div>' +
+      '<div class="sh-stat"><span class="sh-k">' + esc(t('cov.statPros')) + '</span><span class="sh-v">' + prosCovered + ' / 4</span></div>' +
+      '<div class="sh-stat"><span class="sh-k">' + esc(t('cov.statNext')) + '</span><span class="sh-v sh-v-sm">' + esc(nextStr) + '</span></div>' +
+    '</div>' +
+    body +
+    '<footer class="sh-foot">' +
+      '<p><strong>' + esc(t('cov.footerStrong')) + '</strong> ' + esc(t('cov.footerBody')) + '</p>' +
+      '<div class="sh-sig"><span>' + esc(t('cov.sigBy')) + ' <i class="sh-line"></i></span><span>' + esc(t('cov.sigReviewed')) + ' <i class="sh-line"></i></span></div>' +
+    '</footer>';
+}
+function coveragePlainText() {
+  const sel = sheetSelection();
+  const lines = [];
+  lines.push(t('cov.sheetTitle').toUpperCase() + ' — ' + sel.label);
+  if (state.businessName) lines.push(state.businessName);
+  lines.push(t('cov.prepared', { when: sheetWhen() }));
+  lines.push('');
+  if (!sel.locs.length) lines.push(t('cov.noLoc'));
+  for (const loc of sel.locs) {
+    lines.push('■ ' + loc.name + (loc.demo ? ' [DEMO]' : '') + (loc.address ? ' · ' + loc.address : ''));
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      const parts = [p, t('status.' + e.status)];
+      if (e.license) parts.push(e.license);
+      if (e.renewal) {
+        const d = daysUntil(e.renewal);
+        const tier = renewTier(d);
+        parts.push(fmtDate(e.renewal) + (tier !== null ? ' (' + dayLabel(d) + ')' : ''));
+      }
+      if (e.notes) parts.push(e.notes);
+      lines.push('  ' + parts.join(' · '));
+    }
+    lines.push('');
+  }
+  lines.push(t('cov.footerStrong') + ' ' + t('cov.footerBody'));
+  return lines.join('\n');
+}
+
+/* ============================== Tab 4: Fees & .ics ============================== */
+function renderFees() {
+  const root = document.getElementById('feesRoot');
+  if (!root) return;
+  const act = activeEntries();
+  const total = act.reduce(function (s, x) { return s + num(x.e.fee); }, 0);
+  const locIds = {};
+  act.forEach(function (x) { locIds[x.loc.id] = true; });
+  const locCount = Object.keys(locIds).length;
+  let pendingTotal = 0, pendingCount = 0;
+  for (const loc of state.locations) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (e.status === 'pending') { pendingTotal += num(e.fee); pendingCount++; }
+    }
+  }
+  const proRows = PROS.map(function (p) {
+    const rows = act.filter(function (x) { return x.pro === p; });
+    return { p: p, total: rows.reduce(function (s, x) { return s + num(x.e.fee); }, 0), count: rows.length };
+  });
+  const maxPro = Math.max.apply(null, [1].concat(proRows.map(function (r) { return r.total; })));
+  const locRows = state.locations.map(function (loc) {
+    const rows = act.filter(function (x) { return x.loc.id === loc.id; });
+    return {
+      loc: loc,
+      total: rows.reduce(function (s, x) { return s + num(x.e.fee); }, 0),
+      count: rows.length,
+      parts: rows.map(function (x) { return x.pro + ' ' + fmtMoney(x.e.fee); })
+    };
+  }).sort(function (a, b) { return b.total - a.total; });
+  const maxLoc = Math.max.apply(null, [1].concat(locRows.map(function (r) { return r.total; })));
+
+  const upcoming = collectAlerts();
+  // include future renewals beyond 90 days too
+  const upcomingAll = [];
+  for (const loc of state.locations) {
+    for (const p of PROS) {
+      const e = loc.pro[p];
+      if (!e || ALERT_STATUSES.indexOf(e.status) < 0) continue;
+      const days = daysUntil(e.renewal);
+      if (days === null) continue;
+      upcomingAll.push({ loc: loc, pro: p, e: e, days: days });
+    }
+  }
+  upcomingAll.sort(function (a, b) { return a.days - b.days; });
+
+  const events = icsEvents();
+
+  let html = '';
+  html += '<div class="panel-bar"><div class="panel-head"><h2>' + esc(t('fees.title')) + '</h2><p>' + esc(t('fees.sub')) + '</p></div></div>';
+
+  html += '<section class="hero">' +
+    '<div class="hero-label">' + esc(t('fees.total')) + '</div>' +
+    '<div class="hero-figure">' + fmtMoney(total) + '<span>' + esc(t('fees.perYear')) + '</span></div>' +
+    '<div class="hero-sub">' + esc(t('fees.perMo', { amount: fmtMoney(total / 12) })) + ' · ' +
+      esc(t(locCount === 1 ? 'fees.activeLineOne' : 'fees.activeLine', { n: act.length, m: locCount })) +
+      (pendingCount ? ' · ' + esc(t('fees.pendingLine', { amount: fmtMoney(pendingTotal) })) : '') + '</div>' +
+  '</section>';
+  if (!act.length) html += '<p class="quiet-line" style="margin:-4px 4px 14px">' + esc(t('fees.noneActive')) + '</p>';
+
+  html += '<div class="two-col">' +
+    '<section class="card"><h3>' + esc(t('fees.byPro')) + '</h3>' +
+      proRows.map(function (r) {
+        return '<div class="bar-row"><div class="bar-head"><span>' + r.p + '</span><span>' + fmtMoney(r.total) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(r.total / maxPro * 100) + '%"></div></div>' +
+          '<div class="bar-sub">' + esc(t('fees.barSub', { n: r.count })) + '</div></div>';
+      }).join('') +
+    '</section>' +
+    '<section class="card"><h3>' + esc(t('fees.byLoc')) + '</h3>' +
+      (locRows.length ? locRows.map(function (r) {
+        return '<div class="bar-row"><div class="bar-head"><span>' + esc(r.loc.name) + (r.loc.demo ? ' [DEMO]' : '') + '</span><span>' + fmtMoney(r.total) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill loc" style="width:' + Math.round(r.total / maxLoc * 100) + '%"></div></div>' +
+          '<div class="bar-sub">' + (r.parts.length ? esc(r.parts.join(' · ')) : '—') + '</div></div>';
+      }).join('') : '<p class="quiet-line">' + esc(t('reg.emptyTitle')) + '</p>') +
+    '</section>' +
+  '</div>';
+
+  html += '<section class="card" style="margin-bottom:14px"><h3>' + esc(t('fees.upcoming')) + '</h3>' +
+    (upcomingAll.length ? '<ul class="up-list">' + upcomingAll.map(function (x) {
+      const tier = renewTier(x.days);
+      const badge = tier !== null ? '<span class="daybadge t' + tier + '">' + esc(dayLabel(x.days)) + '</span>' : (x.days > 90 ? '<span class="up-days">' + esc(dayLabel(x.days)) + '</span>' : '<span class="daybadge t7">' + esc(dayLabel(x.days)) + '</span>');
+      return '<li class="up-row" role="button" tabindex="0" data-act="edit-pro" data-loc="' + esc(x.loc.id) + '" data-pro="' + x.pro + '">' +
+        '<span class="up-date"><b>' + esc(fmtDate(x.e.renewal)) + '</b><span>' + x.pro + ' · ' + esc(x.loc.name) + (x.loc.demo ? ' [DEMO]' : '') + '</span></span>' +
+        '<span class="up-right">' + badge + '<span class="up-fee">' + (num(x.e.fee) ? fmtMoney(x.e.fee) : '—') + '</span></span></li>';
+    }).join('') + '</ul>' : '<p class="quiet-line">' + esc(t('fees.noUpcoming')) + '</p>') +
+  '</section>';
+
+  html += '<section class="card ics-card">' +
+    '<div class="ics-copy"><h3>' + esc(t('fees.icsTitle')) + '</h3>' +
+      '<p>' + esc(events.length ? t('fees.icsNote', { n: events.length }) : t('fees.icsDisabled')) + '</p>' +
+      (events.length ? '<p class="ics-extra">' + esc(t('fees.icsExtra')) + '</p>' : '') +
+    '</div>' +
+    '<button type="button" class="btn primary" data-act="export-ics"' + (events.length ? '' : ' disabled') + '>' + icon('calendar') + esc(t('fees.icsBtn')) + '</button>' +
+  '</section>';
+
+  root.innerHTML = html;
+}
+
+/* ============================== ICS ============================== */
+function icsEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+function foldLine(line) {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const out = [];
+  let cur = '';
+  let curLen = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const l = enc.encode(ch).length;
+    if (curLen + l > limit) {
+      out.push(cur);
+      cur = '';
+      curLen = 0;
+      limit = 74; // continuation line starts with a space
+    }
+    cur += ch;
+    curLen += l;
+  }
+  if (cur) out.push(cur);
+  return out.join('\r\n ');
+}
+function icsUTC(dt) {
+  const p = function (n) { return String(n).padStart(2, '0'); };
+  return dt.getUTCFullYear() + p(dt.getUTCMonth() + 1) + p(dt.getUTCDate()) +
+    'T' + p(dt.getUTCHours()) + p(dt.getUTCMinutes()) + p(dt.getUTCSeconds()) + 'Z';
+}
+function buildICS() {
+  const now = new Date();
+  const stamp = icsUTC(now);
+  const out = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//PROof//PRO License Register//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + icsEsc('PROof — Music License Renewals')
+  ];
+  for (const item of icsEvents()) {
+    const loc = item.loc, pro = item.pro, e = item.e;
+    const d = e.renewal.replace(/-/g, '');
+    const summary = pro + ' license renewal — ' + loc.name + (loc.demo ? ' [DEMO]' : '');
+    const desc = [];
+    if (e.license) desc.push(t('col.license') + ': ' + e.license);
+    if (num(e.fee)) desc.push(t('col.fee') + ': ' + fmtMoney(e.fee));
+    desc.push(t('col.status') + ': ' + t('status.' + e.status));
+    if (loc.address) desc.push(loc.address);
+    desc.push('Tracked with PROof — open your Proof of Coverage sheet before calling.');
+    out.push('BEGIN:VEVENT');
+    out.push('UID:' + loc.id + '-' + pro.toLowerCase() + '-renewal@proof-license-register.local');
+    out.push('DTSTAMP:' + stamp);
+    out.push('DTSTART:' + d + 'T090000');
+    out.push('DTEND:' + d + 'T093000');
+    out.push('SUMMARY:' + icsEsc(summary));
+    out.push('DESCRIPTION:' + icsEsc(desc.join('\n')));
+    if (loc.address) out.push('LOCATION:' + icsEsc(loc.address));
+    for (const da of [90, 60, 30, 7]) {
+      out.push('BEGIN:VALARM');
+      out.push('ACTION:DISPLAY');
+      out.push('DESCRIPTION:' + icsEsc(pro + ' license renews in ' + da + ' days — ' + loc.name));
+      out.push('TRIGGER:-P' + da + 'D');
+      out.push('END:VALARM');
+    }
+    out.push('END:VEVENT');
+  }
+  out.push('END:VCALENDAR');
+  return out.map(foldLine).join('\r\n') + '\r\n';
+}
+
+/* ============================== File helpers ============================== */
+function downloadFile(filename, text, mime) {
+  try {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1200);
+  } catch (e) { /* ignore */ }
+}
+function copyText(text) {
+  return new Promise(function (resolve) {
+    let done = false;
+    function finish(ok) { if (!done) { done = true; resolve(ok); } }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { finish(legacyCopy(text)); });
+        setTimeout(function () { finish(false); }, 800);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    finish(legacyCopy(text));
+  });
+}
+function legacyCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function exportJSON() {
+  const payload = {
+    app: 'proof-license-register',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      lang: state.lang,
+      businessName: state.businessName,
+      checker: state.checker,
+      locations: state.locations
+    }
+  };
+  downloadFile('proof-license-register-backup-' + toISO(new Date()) + '.json', JSON.stringify(payload, null, 2), 'application/json');
+  toast(t('toast.exported'));
+}
+function handleImportFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      const data = parsed && parsed.data ? parsed.data : parsed;
+      if (!data || !Array.isArray(data.locations)) throw new Error('invalid');
+      const locations = [];
+      for (const item of data.locations) {
+        const loc = normalizeLocation(item);
+        if (loc) locations.push(loc);
+      }
+      if (data.locations.length && !locations.length) throw new Error('invalid');
+      pendingImport = {
+        locations: locations,
+        businessName: typeof data.businessName === 'string' ? data.businessName.slice(0, 80) : '',
+        checker: normalizeChecker(data.checker)
+      };
+      openModal(t('imp.title'),
+        '<p class="confirm-body">' + esc(t('imp.body', { n: locations.length, m: state.locations.length })) + '</p>' +
+        '<div class="form-actions"><button type="button" class="btn" data-act="modal-close">' + esc(t('btn.cancel')) + '</button>' +
+        '<button type="button" class="btn primary" data-act="confirm-import">' + esc(t('imp.btn')) + '</button></div>');
+    } catch (err) {
+      pendingImport = null;
+      toast(t('toast.importedInvalid'));
+    }
+  };
+  reader.onerror = function () { pendingImport = null; toast(t('toast.importedInvalid')); };
+  reader.readAsText(file);
+}
+function applyImport() {
+  if (!pendingImport) return;
+  state.locations = pendingImport.locations;
+  state.businessName = pendingImport.businessName || '';
+  state.checker = pendingImport.checker || emptyChecker();
+  state.coverageScope = 'all';
+  pendingImport = null;
+  persist();
+  closeModal();
+  renderAllTabs();
+  toast(t('toast.imported', { n: state.locations.length }));
+}
+
+/* ============================== Modal ============================== */
+function openModal(title, bodyHtml) {
+  lastFocused = document.activeElement;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('overlay').hidden = false;
+  document.documentElement.style.overflow = 'hidden';
+  const box = document.getElementById('modalBox');
+  box.scrollTop = 0;
+  try { box.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+}
+function closeModal() {
+  const ov = document.getElementById('overlay');
+  if (ov.hidden) return;
+  ov.hidden = true;
+  document.getElementById('modalBody').innerHTML = '';
+  document.documentElement.style.overflow = '';
+  pendingImport = null;
+  if (lastFocused && typeof lastFocused.focus === 'function') {
+    try { lastFocused.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+}
+
+function openLocationModal(locId, prefill) {
+  const loc = locId ? state.locations.find(function (l) { return l.id === locId; }) : null;
+  if (locId && !loc) return;
+  const data = loc || {
+    name: '', address: '',
+    venueType: (prefill && prefill.venueType) || 'bar',
+    capacity: ''
+  };
+  const opts = VENUE_TYPES.map(function (v) {
+    return '<option value="' + v + '"' + (data.venueType === v ? ' selected' : '') + '>' + esc(t('venue.' + v)) + '</option>';
+  }).join('');
+  openModal(t(loc ? 'locForm.editTitle' : 'locForm.addTitle'),
+    '<form class="form" id="locForm" data-id="' + (loc ? esc(loc.id) : '') + '" novalidate>' +
+      '<div class="field"><label for="locName">' + esc(t('locForm.name')) + '</label>' +
+        '<input id="locName" class="input" type="text" maxlength="80" autocomplete="off" value="' + esc(data.name) + '" placeholder="' + esc(t('locForm.namePh')) + '"></div>' +
+      '<div class="field"><label for="locAddr">' + esc(t('locForm.addr')) + '</label>' +
+        '<input id="locAddr" class="input" type="text" maxlength="140" autocomplete="off" value="' + esc(data.address) + '" placeholder="' + esc(t('locForm.addrPh')) + '"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="locType">' + esc(t('locForm.type')) + '</label>' +
+          '<div class="select-wrap"><select id="locType" class="input">' + opts + '</select>' + icon('chevron-down', 'select-ic') + '</div></div>' +
+        '<div class="field"><label for="locCap">' + esc(t('locForm.cap')) + '</label>' +
+          '<input id="locCap" class="input" type="text" maxlength="60" value="' + esc(data.capacity) + '" placeholder="' + esc(t('locForm.capPh')) + '"></div>' +
+      '</div>' +
+      '<p class="form-error" id="locError" role="alert"></p>' +
+      '<div class="form-actions">' +
+        '<button type="button" class="btn" data-act="modal-close">' + esc(t('btn.cancel')) + '</button>' +
+        '<button type="submit" class="btn primary" data-primary>' + esc(t('locForm.save')) + '</button>' +
+      '</div>' +
+    '</form>');
+}
+function submitLocForm(form) {
+  const nameEl = document.getElementById('locName');
+  const errEl = document.getElementById('locError');
+  const name = (nameEl.value || '').trim().slice(0, 80);
+  if (!name) {
+    if (errEl) errEl.textContent = t('locForm.nameRequired');
+    if (nameEl) nameEl.focus();
+    return;
+  }
+  const address = (document.getElementById('locAddr').value || '').trim().slice(0, 140);
+  const venueType = VENUE_TYPES.indexOf(document.getElementById('locType').value) >= 0 ? document.getElementById('locType').value : 'cafe_retail';
+  const capacity = (document.getElementById('locCap').value || '').trim().slice(0, 60);
+  const id = form.dataset.id;
+  if (id) {
+    const loc = state.locations.find(function (l) { return l.id === id; });
+    if (loc) { loc.name = name; loc.address = address; loc.venueType = venueType; loc.capacity = capacity; }
+  } else {
+    const pro = {};
+    for (const p of PROS) pro[p] = blankPro();
+    state.locations.push({ id: uid('loc'), demo: false, name: name, address: address, venueType: venueType, capacity: capacity, pro: pro });
+  }
+  persist();
+  closeModal();
+  renderAllTabs();
+  toast(t('toast.saved'));
+  if (!id && currentTab !== 'register') setTab('register');
+}
+function openDeleteLocationModal(locId) {
+  const loc = state.locations.find(function (l) { return l.id === locId; });
+  if (!loc) return;
+  openModal(t('locForm.delTitle'),
+    '<p class="confirm-body">' + esc(t('locForm.delBody', { name: loc.name })) + '</p>' +
+    '<div class="form-actions">' +
+      '<button type="button" class="btn" data-act="modal-close">' + esc(t('btn.cancel')) + '</button>' +
+      '<button type="button" class="btn danger" data-act="confirm-del-loc" data-id="' + esc(loc.id) + '">' + esc(t('locForm.delBtn')) + '</button>' +
+    '</div>');
+}
+function deleteLocation(locId) {
+  const before = state.locations.length;
+  state.locations = state.locations.filter(function (l) { return l.id !== locId; });
+  if (state.coverageScope === locId) state.coverageScope = 'all';
+  if (state.locations.length === before) return;
+  persist();
+  closeModal();
+  renderAllTabs();
+  toast(t('toast.deleted'));
+}
+function clearDemo() {
+  state.locations = state.locations.filter(function (l) { return !l.demo; });
+  if (state.coverageScope !== 'all' && !state.locations.some(function (l) { return l.id === state.coverageScope; })) state.coverageScope = 'all';
+  persist();
+  renderAllTabs();
+  toast(t('reg.demoCleared'));
+}
+function openProModal(locId, pro) {
+  const loc = state.locations.find(function (l) { return l.id === locId; });
+  if (!loc || PROS.indexOf(pro) < 0) return;
+  const e = loc.pro[pro];
+  proModalStatus = e.status;
+  const statusChips = STATUSES.map(function (s) {
+    const on = s === proModalStatus;
+    return '<button type="button" class="chip opt status-chip' + (on ? ' active' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="pro-status" data-val="' + s + '"><i class="sdot ' + s + '"></i>' + esc(t('status.' + s)) + '</button>';
+  }).join('');
+  openModal(pro + ' · ' + loc.name,
+    '<form class="form" id="proForm" data-loc="' + esc(loc.id) + '" data-pro="' + pro + '" novalidate>' +
+      '<div class="field"><label>' + esc(t('proForm.status')) + '</label><div class="chips" role="radiogroup" aria-label="' + esc(t('proForm.status')) + '">' + statusChips + '</div></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="proLicense">' + esc(t('proForm.license')) + '</label>' +
+          '<input id="proLicense" class="input" type="text" maxlength="60" autocomplete="off" value="' + esc(e.license) + '" placeholder="' + esc(t('proForm.licensePh')) + '"></div>' +
+        '<div class="field"><label for="proFee">' + esc(t('proForm.fee')) + '</label>' +
+          '<input id="proFee" class="input" type="number" inputmode="decimal" min="0" step="1" value="' + (e.fee ? esc(String(e.fee)) : '') + '" placeholder="' + esc(t('proForm.feePh')) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="proRenewal">' + esc(t('proForm.renewal')) + '</label>' +
+        '<div class="date-row"><input id="proRenewal" class="input" type="date" value="' + esc(e.renewal) + '">' +
+        '<button type="button" class="btn small" data-act="clear-date">' + esc(t('btn.clear')) + '</button></div></div>' +
+      '<div class="field"><label for="proNotes">' + esc(t('proForm.notes')) + '</label>' +
+        '<textarea id="proNotes" class="input" rows="3" maxlength="400" placeholder="' + esc(t('proForm.notesPh')) + '">' + esc(e.notes) + '</textarea></div>' +
+      '<div class="form-actions">' +
+        '<button type="button" class="btn" data-act="modal-close">' + esc(t('btn.cancel')) + '</button>' +
+        '<button type="submit" class="btn primary" data-primary>' + esc(t('btn.save')) + '</button>' +
+      '</div>' +
+    '</form>');
+}
+function submitProForm(form) {
+  const locId = form.dataset.loc, pro = form.dataset.pro;
+  const loc = state.locations.find(function (l) { return l.id === locId; });
+  if (!loc || PROS.indexOf(pro) < 0) return;
+  const entry = loc.pro[pro];
+  entry.status = STATUSES.indexOf(proModalStatus) >= 0 ? proModalStatus : 'unknown';
+  entry.license = (document.getElementById('proLicense').value || '').trim().slice(0, 60);
+  const feeRaw = parseFloat(document.getElementById('proFee').value);
+  entry.fee = isFinite(feeRaw) && feeRaw >= 0 ? Math.round(feeRaw * 100) / 100 : 0;
+  const rv = document.getElementById('proRenewal').value;
+  entry.renewal = parseISODate(rv) ? rv : '';
+  entry.notes = (document.getElementById('proNotes').value || '').trim().slice(0, 400);
+  persist();
+  closeModal();
+  renderAllTabs();
+  toast(t('toast.saved'));
+}
+
+/* ============================== Feedback ============================== */
+function openFeedbackModal() {
+  fbCat = 'bug';
+  const cats = [['bug', 'fb.catBug'], ['idea', 'fb.catIdea'], ['pricing', 'fb.catPricing'], ['copy', 'fb.catCopy'], ['other', 'fb.catOther']];
+  const chips = cats.map(function (c) {
+    return '<button type="button" class="chip' + (c[0] === fbCat ? ' active' : '') + '" data-act="fb-cat" data-cat="' + c[0] + '" role="radio" aria-checked="' + (c[0] === fbCat ? 'true' : 'false') + '">' + esc(t(c[1])) + '</button>';
+  }).join('');
+  const hasEndpoint = !!FEEDBACK_ENDPOINT;
+  openModal(t('fb.title'),
+    '<form class="form" id="fbForm" novalidate>' +
+      '<p class="modal-intro">' + esc(t('fb.sub')) + '</p>' +
+      '<div class="field"><label>' + esc(t('fb.cat')) + '</label><div class="chips" id="fbCats" role="radiogroup" aria-label="' + esc(t('fb.cat')) + '">' + chips + '</div></div>' +
+      '<div class="field"><label for="fbMsg">' + esc(t('fb.msg')) + '</label>' +
+        '<textarea id="fbMsg" class="input" rows="5" maxlength="1200" placeholder="' + esc(t('fb.msgPh')) + '"></textarea></div>' +
+      '<p class="form-error" id="fbError" role="alert"></p>' +
+      '<div class="form-actions">' +
+        '<button type="button" class="btn" data-act="modal-close">' + esc(t('btn.close')) + '</button>' +
+        '<button type="submit" class="btn primary" data-primary>' + esc(t(hasEndpoint ? 'fb.send' : 'fb.copy')) + '</button>' +
+      '</div>' +
+      '<p class="feedback-hint">' + esc(t(hasEndpoint ? 'fb.hintSend' : 'fb.hint')) + '</p>' +
+    '</form>');
+}
+function feedbackText() {
+  const msg = (document.getElementById('fbMsg').value || '').trim();
+  const cats = { bug: 'fb.catBug', idea: 'fb.catIdea', pricing: 'fb.catPricing', copy: 'fb.catCopy', other: 'fb.catOther' };
+  return '[PROof feedback] ' + t(cats[fbCat] || 'fb.catOther') + '\n' + msg + '\n\n— PROof · ' + state.lang.toUpperCase() + ' · ' + new Date().toISOString();
+}
+function submitFeedback() {
+  const msgEl = document.getElementById('fbMsg');
+  const errEl = document.getElementById('fbError');
+  const msg = (msgEl.value || '').trim();
+  if (!msg) {
+    if (errEl) errEl.textContent = t('fb.empty');
+    msgEl.focus();
+    return;
+  }
+  if (errEl) errEl.textContent = '';
+  if (!FEEDBACK_ENDPOINT) {
+    copyText(feedbackText()).then(function (ok) {
+      if (ok) {
+        toast(t('fb.copied'));
+      } else {
+        msgEl.focus();
+        msgEl.select();
+        toast(t('fb.copyFail'));
+      }
+    });
+    return;
+  }
+  fetch(FEEDBACK_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ category: fbCat, message: msg, context: { app: 'PROof', lang: state.lang, at: new Date().toISOString() } })
+  }).then(function (res) {
+    if (!res.ok) throw new Error('bad status');
+    toast(t('fb.sent'));
+    closeModal();
+  }).catch(function () {
+    copyText(feedbackText()).then(function (ok) { toast(ok ? t('fb.sendFail') : t('fb.copyFail')); });
+  });
+}
+
+/* ============================== Print / coverage actions ============================== */
+function copyCoverage() {
+  const text = coveragePlainText();
+  copyText(text).then(function (ok) {
+    if (ok) {
+      toast(t('cov.copied'));
+    } else {
+      openModal(t('cov.copy'),
+        '<p class="confirm-body">' + esc(t('cov.copyFail')) + '</p>' +
+        '<textarea class="input" id="covCopyArea" rows="10" readonly>' + esc(text) + '</textarea>');
+      setTimeout(function () {
+        const ta = document.getElementById('covCopyArea');
+        if (ta) { ta.focus(); ta.select(); }
+      }, 60);
+    }
+  });
+}
+function doExportICS() {
+  const events = icsEvents();
+  if (!events.length) return;
+  downloadFile('proof-renewal-reminders.ics', buildICS(), 'text/calendar;charset=utf-8');
+  toast(t('toast.icsDone'));
+}
+
+/* ============================== Toast ============================== */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+}
+
+/* ============================== Tabs / render orchestration ============================== */
+function renderAllTabs() {
+  renderChecker();
+  renderRegister();
+  renderCoverageControls();
+  renderSheet();
+  renderFees();
+}
+function setTab(name) {
+  const valid = ['checker', 'register', 'coverage', 'fees'];
+  if (valid.indexOf(name) < 0) name = 'checker';
+  currentTab = name;
+  try { sessionStorage.setItem(TAB_KEY, name); } catch (e) { /* ignore */ }
+  document.querySelectorAll('.tab').forEach(function (b) {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+  if (name === 'checker') renderChecker();
+  else if (name === 'register') renderRegister();
+  else if (name === 'coverage') { renderCoverageControls(); renderSheet(); }
+  else if (name === 'fees') renderFees();
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+
+/* ============================== Events ============================== */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  switch (act) {
+    case 'tab': setTab(el.dataset.tab); break;
+    case 'set-lang':
+      if (el.dataset.lang !== state.lang) {
+        state.lang = el.dataset.lang;
+        persist();
+        applyStaticI18n();
+        renderAllTabs();
+      }
+      break;
+    case 'open-feedback': openFeedbackModal(); break;
+    case 'answer': {
+      const q = el.dataset.q, v = el.dataset.val;
+      if (CHECK_KEYS.indexOf(q) < 0) break;
+      state.checker[q] = v;
+      persist();
+      const group = el.closest('.q');
+      if (group) {
+        group.querySelectorAll('.opt').forEach(function (b) {
+          const on = b.dataset.val === v;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+      }
+      renderCheckerResult();
+      break;
+    }
+    case 'reset-checker':
+      state.checker = emptyChecker();
+      persist();
+      renderChecker();
+      break;
+    case 'goto-register': setTab('register'); break;
+    case 'add-loc-from-check': openLocationModal(null, { venueType: state.checker.venue || 'bar' }); break;
+    case 'add-loc': openLocationModal(null, null); break;
+    case 'edit-loc': openLocationModal(el.dataset.id, null); break;
+    case 'del-loc': openDeleteLocationModal(el.dataset.id); break;
+    case 'confirm-del-loc': deleteLocation(el.dataset.id); break;
+    case 'clear-demo': clearDemo(); break;
+    case 'edit-pro': openProModal(el.dataset.loc, el.dataset.pro); break;
+    case 'pro-status': {
+      proModalStatus = el.dataset.val;
+      document.querySelectorAll('#proForm .status-chip').forEach(function (b) {
+        const on = b.dataset.val === proModalStatus;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      break;
+    }
+    case 'clear-date': {
+      const inp = document.getElementById('proRenewal');
+      if (inp) inp.value = '';
+      break;
+    }
+    case 'modal-close': closeModal(); break;
+    case 'print-coverage': renderSheet(); window.print(); break;
+    case 'copy-coverage': copyCoverage(); break;
+    case 'export-ics': doExportICS(); break;
+    case 'export-json': exportJSON(); break;
+    case 'import-json': document.getElementById('importFile').click(); break;
+    case 'confirm-import': applyImport(); break;
+    case 'fb-cat': {
+      fbCat = el.dataset.cat;
+      document.querySelectorAll('#fbCats .chip').forEach(function (b) {
+        const on = b.dataset.cat === fbCat;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      break;
+    }
+    default: break;
+  }
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('overlay').hidden) { closeModal(); return; }
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-act][role="button"]')) {
+    e.preventDefault();
+    e.target.click();
+    return;
+  }
+  if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('#modalBody input')) {
+    const primary = document.querySelector('#modalBody [data-primary]');
+    if (primary) { e.preventDefault(); primary.click(); }
+  }
+});
+
+document.addEventListener('submit', function (e) {
+  const form = e.target;
+  if (!form || !form.id) return;
+  if (form.id === 'locForm') { e.preventDefault(); submitLocForm(form); }
+  else if (form.id === 'proForm') { e.preventDefault(); submitProForm(form); }
+  else if (form.id === 'fbForm') { e.preventDefault(); submitFeedback(); }
+});
+
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'scopeSelect') {
+    state.coverageScope = e.target.value;
+    persist();
+    renderSheet();
+  } else if (e.target.id === 'importFile') {
+    const f = e.target.files && e.target.files[0];
+    handleImportFile(f);
+    e.target.value = '';
+  }
+});
+
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'businessNameInput') {
+    state.businessName = e.target.value.slice(0, 80);
+    persist();
+    renderSheet();
+  }
+});
+
+const overlayEl = document.getElementById('overlay');
+overlayEl.addEventListener('click', function (e) {
+  if (e.target === overlayEl) closeModal();
+});
+
+window.addEventListener('beforeprint', function () { renderSheet(); });
+
+/* ============================== Boot ============================== */
+state = loadState();
+if (!state) {
+  state = seedState();
+  persist();
+}
+applyStaticI18n();
+renderSheet();
+let savedTab = 'checker';
+try { savedTab = sessionStorage.getItem(TAB_KEY) || 'checker'; } catch (e) { /* ignore */ }
+setTab(savedTab);
+</script>
+</body>
+</html>
