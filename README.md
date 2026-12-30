@@ -34,7 +34,7 @@ It runs entirely in your browser. No account, no server, no uploads, no paid API
    - Subtle **Feedback** modal: category chips + message + copy button (clipboard with an `execCommand` fallback and manual-select fallback). Set `FEEDBACK_ENDPOINT` in `index.html` to a form/Worker endpoint to enable one-click sending; while it is empty, feedback is copy-only. No personal email is exposed anywhere in the page.
    - Pricing preview teaser: *Free: 1 location · Pro: $19/mo unlimited locations — Coming Soon*. No checkout or fake payment flow.
 
-6. **English by default with a clean `EN / KO` toggle** — the whole interface is translated; your language choice is saved.
+6. **English-only interface** — written and formatted for U.S. venues, with no language switcher.
 
 ## How to use it
 
